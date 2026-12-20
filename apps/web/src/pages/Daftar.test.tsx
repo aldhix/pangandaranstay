@@ -2,21 +2,60 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.tsx'
-import { aturSimulasiPengajuan } from '../api/pengajuan.ts'
 import { pilihanKontrak } from '../test-kontrak.ts'
 import { KUNCI_DRAF } from './Daftar.tsx'
 
-const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+// Salinan persis contoh JSON Kontrak API F05 (docs/plans/2026-12-20-F05-daftar-penginapan.md).
+const r201 = { data: { id: 12 } }
+const r422 = { message: 'Nomor WhatsApp tidak valid.', errors: { whatsapp_number: ['Nomor WhatsApp tidak valid.'] } }
+const r422Turnstile = { message: 'Verifikasi anti-spam gagal, coba lagi.', errors: { turnstile_token: ['Verifikasi anti-spam gagal, coba lagi.'] } }
+const r429 = { message: 'Terlalu banyak percobaan. Coba lagi sebentar.' }
+
+type Balasan = { status: number; body: unknown }
+let balasan: Balasan = { status: 201, body: r201 }
+let kirimanPost: { url: string; body: FormData }[] = []
+const resetTurnstile = vi.fn()
+let nomorToken = 0
+
+function pasangFetch() {
+  kirimanPost = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        kirimanPost.push({ url, body: init.body as FormData })
+        return new Promise<Response>((res) => setTimeout(() => res(json(balasan.body, balasan.status)), 20))
+      }
+      return Promise.resolve(json(pilihanKontrak))
+    }),
+  )
+}
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json(pilihanKontrak))))
+  pasangFetch()
+  balasan = { status: 201, body: r201 }
+  nomorToken = 0
+  resetTurnstile.mockClear()
+  window.turnstile = {
+    render: (_el, opsi) => {
+      const cb = opsi.callback as (t: string) => void
+      queueMicrotask(() => cb(`token-uji-${++nomorToken}`))
+      return 'w1'
+    },
+    reset: (id) => {
+      resetTurnstile(id)
+    },
+    remove: () => {},
+  }
   vi.stubGlobal('scrollTo', () => {})
   URL.createObjectURL = vi.fn(() => 'blob:tes')
   URL.revokeObjectURL = vi.fn()
-  aturSimulasiPengajuan({ galat: null, tunda: 20 })
   window.history.replaceState(null, '', '/daftar')
 })
 afterEach(() => {
+  delete window.turnstile
   vi.unstubAllGlobals()
   localStorage.clear()
 })
@@ -108,6 +147,7 @@ describe('Daftar penginapan', () => {
     const kirim = screen.getByRole('button', { name: 'Daftarkan penginapan' })
     await u.click(kirim)
     expect(screen.getByText('Centang persetujuan sebelum mengirim.')).toBeInTheDocument()
+    expect(kirimanPost).toHaveLength(0)
     await u.click(screen.getByRole('checkbox'))
     await u.click(kirim)
     expect(kirim).toBeDisabled()
@@ -117,8 +157,38 @@ describe('Daftar penginapan', () => {
     expect(localStorage.getItem(KUNCI_DRAF)).toBeNull()
   })
 
-  it('galat 422 dari server tampil di dekat Kirim, isian tetap', async () => {
-    aturSimulasiPengajuan({ galat: '422' })
+  it('klik Kirim dua kali cepat = 1 permintaan; body multipart sesuai kontrak', async () => {
+    const u = userEvent.setup()
+    render(<App />)
+    await isiSampaiPeriksa(u)
+    await u.click(screen.getByRole('checkbox'))
+    const kirim = screen.getByRole('button', { name: 'Daftarkan penginapan' })
+    await u.dblClick(kirim)
+    await screen.findByRole('heading', { name: 'Pengajuan terkirim' })
+    expect(kirimanPost).toHaveLength(1)
+    expect(kirimanPost[0].url).toBe('/api/submissions')
+    const f = kirimanPost[0].body
+    expect(f.get('contact_name')).toBe('Budi')
+    expect(f.get('whatsapp_number')).toBe('0812 3456 7890')
+    expect(f.get('name')).toBe('Villa Karang')
+    expect(f.get('category_id')).toBe('2')
+    expect(f.get('location_id')).toBe('1')
+    expect(f.get('description')).toBe('Villa dekat pantai barat dengan kolam renang.')
+    expect(f.get('address')).toBe('Jl. Pantai No. 1')
+    expect(f.get('maps_url')).toBe('https://maps.app.goo.gl/abc')
+    expect(f.getAll('images[]')).toHaveLength(1)
+    expect(f.get('room_types[0][name]')).toBe('Deluxe')
+    expect(f.get('room_types[0][capacity]')).toBe('2')
+    expect(f.get('room_types[0][price_weekday]')).toBe('400000')
+    expect(f.get('room_types[0][price_weekend]')).toBe('500000')
+    expect(f.get('room_types[0][price_holiday]')).toBe('600000')
+    expect(f.get('consent')).toBe('1')
+    expect(f.get('turnstile_token')).toBe('token-uji-1')
+    expect(f.has('status')).toBe(false)
+  })
+
+  it('422 dari server tampil di dekat Kirim, isian tetap, widget di-reset', async () => {
+    balasan = { status: 422, body: r422 }
     const u = userEvent.setup()
     render(<App />)
     await isiSampaiPeriksa(u)
@@ -128,6 +198,52 @@ describe('Daftar penginapan', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Daftarkan penginapan' })).toBeEnabled())
     expect(screen.getByRole('checkbox')).toBeChecked()
     expect(localStorage.getItem(KUNCI_DRAF)).not.toBeNull()
+    expect(resetTurnstile).toHaveBeenCalledTimes(1)
+  })
+
+  it('422 Turnstile: pesan server tampil, widget di-reset', async () => {
+    balasan = { status: 422, body: r422Turnstile }
+    const u = userEvent.setup()
+    render(<App />)
+    await isiSampaiPeriksa(u)
+    await u.click(screen.getByRole('checkbox'))
+    await u.click(screen.getByRole('button', { name: 'Daftarkan penginapan' }))
+    expect(await screen.findByText('Verifikasi anti-spam gagal, coba lagi.')).toBeInTheDocument()
+    expect(resetTurnstile).toHaveBeenCalledTimes(1)
+    expect(localStorage.getItem(KUNCI_DRAF)).not.toBeNull()
+  })
+
+  it('429 tampil di dekat Kirim, isian tetap', async () => {
+    balasan = { status: 429, body: r429 }
+    const u = userEvent.setup()
+    render(<App />)
+    await isiSampaiPeriksa(u)
+    await u.click(screen.getByRole('checkbox'))
+    await u.click(screen.getByRole('button', { name: 'Daftarkan penginapan' }))
+    expect(await screen.findByText('Terlalu banyak percobaan. Coba lagi sebentar.')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox')).toBeChecked()
+    expect(localStorage.getItem(KUNCI_DRAF)).not.toBeNull()
+  })
+
+  it('galat server lain: pesan umum, isian tetap', async () => {
+    balasan = { status: 500, body: {} }
+    const u = userEvent.setup()
+    render(<App />)
+    await isiSampaiPeriksa(u)
+    await u.click(screen.getByRole('checkbox'))
+    await u.click(screen.getByRole('button', { name: 'Daftarkan penginapan' }))
+    expect(await screen.findByText(/Pengajuan gagal dikirim/)).toBeInTheDocument()
+  })
+
+  it('Turnstile belum selesai: Kirim ditolak dengan pesan jelas, tanpa permintaan', async () => {
+    window.turnstile = { render: () => 'w1', reset: () => {}, remove: () => {} }
+    const u = userEvent.setup()
+    render(<App />)
+    await isiSampaiPeriksa(u)
+    await u.click(screen.getByRole('checkbox'))
+    await u.click(screen.getByRole('button', { name: 'Daftarkan penginapan' }))
+    expect(await screen.findByText(/Selesaikan verifikasi keamanan/)).toBeInTheDocument()
+    expect(kirimanPost).toHaveLength(0)
   })
 
   it('tombol Daftarkan penginapan ada di navbar katalog', async () => {

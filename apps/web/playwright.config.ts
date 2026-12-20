@@ -25,6 +25,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     // Alamat API palsu: semua permintaan ke sini dijawab mock di test. Sesuaikan nama variabel dengan src/config.ts.
-    env: { VITE_API_URL: 'http://api.test' },
+    env: { VITE_API_URL: 'http://api.test', VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' },
   },
 });

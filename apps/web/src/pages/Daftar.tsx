@@ -1,7 +1,7 @@
 import { ArrowLeft, CircleCheck, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { GalatValidasi, kirimPengajuan } from '../api/pengajuan.ts'
+import { GalatServer, GalatValidasi, kirimPengajuan } from '../api/pengajuan.ts'
 import { ambilOpsiFilter } from '../api/katalog.ts'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { Skeleton } from '../components/Skeleton.tsx'
@@ -71,6 +71,9 @@ export default function Daftar() {
   const [mengirim, setMengirim] = useState(false)
   const [galatKirim, setGalatKirim] = useState<string | null>(null)
   const [sukses, setSukses] = useState(false)
+  const [token, setToken] = useState<string | null>(null)
+  const [resetTurnstile, setResetTurnstile] = useState(0)
+  const [galatTurnstile, setGalatTurnstile] = useState<string | null>(null)
   const sedangKirim = useRef(false)
   const fotoRef = useRef(foto)
   useEffect(() => {
@@ -151,15 +154,25 @@ export default function Daftar() {
       }
     }
     if (sedangKirim.current) return
+    if (!token) {
+      setGalatKirim(galatTurnstile ?? 'Selesaikan verifikasi keamanan dulu, lalu kirim lagi.')
+      return
+    }
     sedangKirim.current = true
     setMengirim(true)
     setGalatKirim(null)
     try {
-      await kirimPengajuan(data, foto)
+      await kirimPengajuan(data, foto, token)
       localStorage.removeItem(KUNCI_DRAF)
       setSukses(true)
     } catch (e) {
-      setGalatKirim(e instanceof GalatValidasi ? `Data ditolak: ${Object.values(e.errors).flat()[0] ?? e.message}` : 'Pengajuan gagal dikirim. Isian Anda aman, silakan coba lagi.')
+      // Token Turnstile sekali pakai: setelah gagal, minta token baru.
+      setResetTurnstile((n) => n + 1)
+      if (e instanceof GalatValidasi) {
+        const pesan = Object.values(e.errors).flat()[0] ?? e.message
+        setGalatKirim('turnstile_token' in e.errors ? pesan : `Data ditolak: ${pesan}`)
+      } else if (e instanceof GalatServer && e.status === 429) setGalatKirim(e.message)
+      else setGalatKirim('Pengajuan gagal dikirim. Isian Anda aman, silakan coba lagi.')
     } finally {
       sedangKirim.current = false
       setMengirim(false)
@@ -230,7 +243,7 @@ export default function Daftar() {
             {langkah === 5 && (
               <LangkahKamar kamar={data.kamar} ubahKamar={ubahKamar} fotoKamar={foto.kamar} ubahFotoKamar={ubahFotoKamar} hapusFotoKamar={hapusFotoKamar} opsi={opsi} galat={galat} aktif={kamarAktif} setAktif={setKamarAktif} />
             )}
-            {langkah === 6 && <LangkahPeriksa data={data} foto={foto} opsi={opsi} galat={galat} ubah={ubah} />}
+            {langkah === 6 && <LangkahPeriksa data={data} foto={foto} opsi={opsi} galat={galat} ubah={ubah} resetTurnstile={resetTurnstile} onToken={setToken} onGalatTurnstile={setGalatTurnstile} />}
           </KerangkaWizard>
         )}
       </main>

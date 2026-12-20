@@ -2,6 +2,7 @@ import { Loader2, Send } from 'lucide-react'
 import type { DrafPengajuan, FotoPengajuan, OpsiKatalog } from '../../types/api.ts'
 import { formatRupiah } from '../format.ts'
 import type { Galat } from './validasi.ts'
+import { Turnstile } from './Turnstile.tsx'
 
 function Baris({ k, v }: { k: string; v: string }) {
   return (
@@ -12,7 +13,7 @@ function Baris({ k, v }: { k: string; v: string }) {
   )
 }
 
-export function LangkahPeriksa({ data, foto, opsi, galat, ubah }: { data: DrafPengajuan; foto: FotoPengajuan; opsi: OpsiKatalog; galat: Galat; ubah: (p: Partial<DrafPengajuan>) => void }) {
+export function LangkahPeriksa({ data, foto, opsi, galat, ubah, resetTurnstile, onToken, onGalatTurnstile }: { data: DrafPengajuan; foto: FotoPengajuan; opsi: OpsiKatalog; galat: Galat; ubah: (p: Partial<DrafPengajuan>) => void; resetTurnstile: number; onToken: (t: string | null) => void; onGalatTurnstile: (p: string) => void }) {
   const nama = (daftar: { id: number; name: string }[], id: string) => daftar.find((d) => String(d.id) === id)?.name ?? ''
   const label = (daftar: { key: string; label: string }[], keys: string[]) => keys.map((k) => daftar.find((d) => d.key === k)?.label ?? k).join(', ')
   return (
@@ -53,10 +54,7 @@ export function LangkahPeriksa({ data, foto, opsi, galat, ubah }: { data: DrafPe
         )}
       </div>
 
-      {/* Placeholder 4a: widget Turnstile asli dipasang di 4c. */}
-      <div className="flex h-16 items-center justify-center rounded-md border border-dashed text-xs text-muted" data-testid="turnstile">
-        Verifikasi keamanan (Turnstile) akan tampil di sini
-      </div>
+      <Turnstile resetKe={resetTurnstile} onToken={onToken} onGalat={onGalatTurnstile} />
     </div>
   )
 }
