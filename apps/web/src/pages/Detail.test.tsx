@@ -103,8 +103,31 @@ describe('Detail', () => {
   it('slug tidak ada (404) → tidak ditemukan + Kembali ke katalog', async () => {
     tampil('/penginapan/tidak-ada')
     expect(await screen.findByRole('heading', { name: 'Penginapan tidak ditemukan' })).toBeInTheDocument()
-    await userEvent.click(screen.getAllByRole('button', { name: /Kembali ke katalog/ })[1])
+    const tombol = screen.getAllByRole('button', { name: /Kembali ke katalog/ })
+    expect(tombol).toHaveLength(1)
+    await userEvent.click(tombol[0])
     await waitFor(() => expect(screen.getByText('Katalog')).toBeInTheDocument())
+  })
+
+  it('data kosong (null) → bagian disembunyikan, halaman tidak rusak', async () => {
+    const kosong: DetailPenginapan = { ...detailKontrak, description: null, address: null, whatsapp_number: null, maps_url: null, room_types: [] }
+    handler = () => json({ data: kosong })
+    tampil('/penginapan/hotel-surya-pantai')
+    expect(await screen.findByRole('heading', { name: 'Hotel Surya Pantai', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Tentang penginapan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Buka di Maps' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Harga mulai/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Tipe kamar belum tersedia/)).toBeInTheDocument()
+  })
+
+  it('maps_url bukan https → tombol Maps tidak tampil', async () => {
+    handler = () => json({ data: { ...detailKontrak, maps_url: 'javascript:alert(1)' } })
+    tampil('/penginapan/hotel-surya-pantai')
+    await screen.findByRole('heading', { name: 'Hotel Surya Pantai', level: 1 })
+    expect(screen.queryByRole('link', { name: 'Buka di Maps' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /WhatsApp/ }).length).toBeGreaterThan(0)
   })
 
   it('galat server (500) → pesan gagal + Coba lagi', async () => {

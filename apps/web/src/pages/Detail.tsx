@@ -8,7 +8,7 @@ import { KartuKamar } from '../components/KartuKamar.tsx'
 import { DaftarFasilitas } from '../components/LabelFasilitas.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { Skeleton } from '../components/Skeleton.tsx'
-import { TombolKontak } from '../components/TombolKontak.tsx'
+import { adaKontak, TombolKontak } from '../components/TombolKontak.tsx'
 import type { DetailPenginapan, OpsiItem } from '../types/api.ts'
 
 type Status = 'memuat' | 'ok' | 'tidak-ada' | 'gagal'
@@ -77,6 +77,7 @@ export default function Detail() {
 
   // Datang dari katalog → history back (filter sama); selain itu ke beranda.
   const dariKatalog = (lokasi.state as { dariKatalog?: boolean } | null)?.dariKatalog === true
+  const kontak = data ? adaKontak(data.whatsapp_number, data.maps_url) : false
   const kembali = () => (dariKatalog ? navigate(-1) : navigate('/'))
 
   const tombolKembali = (
@@ -94,7 +95,7 @@ export default function Detail() {
     <div className="min-h-dvh pb-20 lg:pb-0">
       <Kepala />
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-3">
-        <div className="mb-3 -ml-2">{tombolKembali}</div>
+        {status !== 'tidak-ada' && <div className="mb-3 -ml-2">{tombolKembali}</div>}
 
         {status === 'memuat' && <SkeletonDetail />}
 
@@ -129,15 +130,17 @@ export default function Detail() {
                 <p className="flex items-start gap-1.5 text-muted">
                   <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
-                    {data.location.name} · {data.address}
+                    {data.address ? `${data.location.name} · ${data.address}` : data.location.name}
                   </span>
                 </p>
               </section>
 
-              <section className="space-y-2">
-                <h2 className="text-base font-semibold">Tentang penginapan</h2>
-                <p className="whitespace-pre-line leading-relaxed">{data.description}</p>
-              </section>
+              {data.description && (
+                <section className="space-y-2">
+                  <h2 className="text-base font-semibold">Tentang penginapan</h2>
+                  <p className="whitespace-pre-line leading-relaxed">{data.description}</p>
+                </section>
+              )}
 
               {data.facilities.length > 0 && (
                 <section className="space-y-2">
@@ -148,33 +151,43 @@ export default function Detail() {
 
               <section className="space-y-3">
                 <h2 className="text-base font-semibold">Tipe kamar</h2>
-                <ul className="space-y-3">
-                  {data.room_types.map((k) => (
-                    <li key={k.id}>
-                      <KartuKamar kamar={k} hari={hari} labelHari={labelHari} />
-                    </li>
-                  ))}
-                </ul>
+                {data.room_types.length > 0 ? (
+                  <ul className="space-y-3">
+                    {data.room_types.map((k) => (
+                      <li key={k.id}>
+                        <KartuKamar kamar={k} hari={hari} labelHari={labelHari} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted">Tipe kamar belum tersedia. Hubungi pengelola untuk info tarif.</p>
+                )}
                 <p className="text-xs text-muted">Tarif bersifat informatif, konfirmasi langsung ke pengelola; ketersediaan kamar tidak dijamin.</p>
               </section>
 
               <p className="text-xs text-muted">Diperbarui {formatTanggal(data.updated_at)}</p>
             </div>
 
-            <aside className="hidden lg:block">
-              <div className="sticky top-6 space-y-3 rounded-xl border bg-surface p-4 shadow-sm">
-                <p>
-                  <span className="text-xs text-muted">Harga mulai </span>
-                  <span className="text-lg font-semibold tabular-nums">{formatRupiah(data.price_from)}</span>
-                  <span className="text-xs text-muted"> /malam</span>
-                </p>
-                <TombolKontak nama={data.name} nomor={data.whatsapp_number} mapsUrl={data.maps_url} />
-              </div>
-            </aside>
+            {(data.room_types.length > 0 || kontak) && (
+              <aside className="hidden lg:block">
+                <div className="sticky top-6 space-y-3 rounded-xl border bg-surface p-4 shadow-sm">
+                  {data.room_types.length > 0 && (
+                    <p>
+                      <span className="text-xs text-muted">Harga mulai </span>
+                      <span className="text-lg font-semibold tabular-nums">{formatRupiah(data.price_from)}</span>
+                      <span className="text-xs text-muted"> /malam</span>
+                    </p>
+                  )}
+                  <TombolKontak nama={data.name} nomor={data.whatsapp_number} mapsUrl={data.maps_url} />
+                </div>
+              </aside>
+            )}
 
-            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
-              <TombolKontak nama={data.name} nomor={data.whatsapp_number} mapsUrl={data.maps_url} className="mx-auto max-w-6xl" />
-            </div>
+            {kontak && (
+              <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+                <TombolKontak nama={data.name} nomor={data.whatsapp_number} mapsUrl={data.maps_url} className="mx-auto max-w-6xl" />
+              </div>
+            )}
           </div>
         )}
       </main>

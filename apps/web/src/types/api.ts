@@ -67,10 +67,10 @@ export type DetailPenginapan = {
   id: number
   slug: string
   name: string
-  description: string
-  address: string
-  maps_url: string
-  whatsapp_number: string
+  description: string | null
+  address: string | null
+  maps_url: string | null
+  whatsapp_number: string | null
   category: Pilihan
   location: Pilihan
   facilities: OpsiItem[]

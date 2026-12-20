@@ -6,9 +6,20 @@ export function linkWhatsApp(nomor: string, nama: string): string {
 }
 
 /** WhatsApp (utama, ikon + teks) dan Maps (ikon saja, tooltip + aria-label). */
-export function TombolKontak({ nama, nomor, mapsUrl, className = '' }: { nama: string; nomor: string; mapsUrl: string; className?: string }) {
+export function adaKontak(nomor: string | null, mapsUrl: string | null): boolean {
+  return Boolean(nomor?.replace(/\D/g, '')) || mapsAman(mapsUrl)
+}
+
+/** Hanya URL https yang dipasang sebagai tautan Maps. */
+function mapsAman(url: string | null): url is string {
+  return Boolean(url && /^https:\/\//i.test(url))
+}
+
+export function TombolKontak({ nama, nomor, mapsUrl, className = '' }: { nama: string; nomor: string | null; mapsUrl: string | null; className?: string }) {
+  if (!adaKontak(nomor, mapsUrl)) return null
   return (
     <div className={`flex items-center gap-2 ${className}`}>
+      {nomor?.replace(/\D/g, '') && (
       <a
         href={linkWhatsApp(nomor, nama)}
         target="_blank"
@@ -18,6 +29,8 @@ export function TombolKontak({ nama, nomor, mapsUrl, className = '' }: { nama: s
         <MessageCircle className="size-4" aria-hidden="true" />
         WhatsApp
       </a>
+      )}
+      {mapsAman(mapsUrl) && (
       <a
         href={mapsUrl}
         target="_blank"
@@ -28,6 +41,7 @@ export function TombolKontak({ nama, nomor, mapsUrl, className = '' }: { nama: s
       >
         <MapPin className="size-4" aria-hidden="true" />
       </a>
+      )}
     </div>
   )
 }

@@ -111,7 +111,26 @@ test('slug tidak ada (404) → pesan + Kembali ke katalog', async ({ page }) => 
   await pasangApi(page)
   await page.goto('/penginapan/tidak-ada')
   await expect(page.getByRole('heading', { name: 'Penginapan tidak ditemukan' })).toBeVisible()
-  await page.getByRole('button', { name: 'Kembali ke katalog' }).last().click()
+  await page.getByRole('button', { name: 'Kembali ke katalog' }).click()
   await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: 'Hotel Surya Pantai' })).toBeVisible()
+})
+
+test('katalog berfilter → detail (tarif hari disorot) → Kembali ke katalog: filter tetap', async ({ page }) => {
+  await pasangApi(page)
+  await page.route('http://api.test/api/accommodations?*', (r) =>
+    r.fulfill(
+      ok({
+        data: [{ ...baris, price_from: 550000, day_type: { key: 'weekend', label: 'Weekend' } }],
+        meta: { current_page: 1, last_page: 1, per_page: 12, total: 1 },
+      }),
+    ),
+  )
+  await page.goto('/?kategori=1&hari=weekend')
+  await page.getByRole('heading', { name: 'Hotel Surya Pantai' }).click()
+  await expect(page).toHaveURL(/\/penginapan\/hotel-surya-pantai\?hari=weekend$/)
+  await expect(page.locator('[aria-current]').filter({ hasText: 'Weekend' })).toBeVisible()
+  await page.getByRole('button', { name: 'Kembali ke katalog' }).click()
+  await expect(page).toHaveURL(/\/\?kategori=1&hari=weekend$/)
   await expect(page.getByRole('heading', { name: 'Hotel Surya Pantai' })).toBeVisible()
 })
