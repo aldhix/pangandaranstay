@@ -17,7 +17,7 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 
 | Variabel | App | Secret? | Diisi di (staging/production) | Staging | Production |
 |---|---|---|---|---|---|
-| `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables | URL API staging | URL API production |
+| `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables (dipakai saat build **dan** runtime Pages Function `functions/`) | URL API staging | URL API production |
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
 | `APP_KEY` | api | **ya** | Laravel Cloud | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | api | **ya** (password) | Laravel Cloud (database terpasang) | _(jangan ditulis)_ | _(jangan ditulis)_ |
@@ -28,5 +28,12 @@ Lokal: `.env` di folder app, dibuat owner sekali: `cp .env.example .env` (lalu i
 
 Tulis hanya langkah yang tidak otomatis, mis. migrasi database sekali jalan.
 Format: langkah bernomor, perintah siap salin, hasil yang benar.
+
+### SEO (F04): cek setelah deploy web
+Pages Function `apps/web/functions/` (meta detail, `/sitemap.xml`, `/robots.txt`) hanya jalan di Cloudflare, tidak di `scripts/dev.sh`. Folder `functions/` harus di root project Pages (`apps/web`), bukan di `dist`.
+Sumber: https://developers.cloudflare.com/pages/functions/get-started/ · https://developers.cloudflare.com/pages/functions/bindings/#environment-variables
+1. `curl -s https://<domain-web>/penginapan/<slug> | grep og:title` → muncul `og:title` berisi nama penginapan.
+2. `curl -s https://<domain-web>/sitemap.xml | head` → daftar `<url>` beranda + detail.
+3. Opsional: tempel link detail di WhatsApp → preview berisi nama + foto.
 
 Setup staging: lihat `docs/kit/STAGING.md`.

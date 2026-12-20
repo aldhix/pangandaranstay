@@ -49,3 +49,24 @@ export function sisipMeta(html: string, m: MetaHalaman): string {
     .replace(/\s*<meta name="description"[^>]*>/, '')
     .replace('</head>', () => `    ${tambahan}\n  </head>`)
 }
+
+// Pages Function: satu pintu membaca env (context.env.VITE_API_URL, sama dengan variabel build web).
+export const apiBaseDari = (apiUrl: string | undefined, asal: string) =>
+  `${(apiUrl ?? '').replace(/\/+$/, '') || asal}/api`
+
+export type ItemSitemap = { slug: string; updated_at: string | null }
+
+export function buatSitemap(asal: string, items: ItemSitemap[]): string {
+  const url = (loc: string, lastmod?: string | null) =>
+    `  <url><loc>${escapeHtml(loc)}</loc>${lastmod ? `<lastmod>${escapeHtml(lastmod)}</lastmod>` : ''}</url>`
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    url(`${asal}/`),
+    ...items.map((i) => url(`${asal}/penginapan/${encodeURIComponent(i.slug)}`, i.updated_at)),
+    '</urlset>',
+    '',
+  ].join('\n')
+}
+
+export const robotsTxt = (asal: string) => `User-agent: *\nAllow: /\n\nSitemap: ${asal}/sitemap.xml\n`
