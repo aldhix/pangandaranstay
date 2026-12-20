@@ -7,7 +7,8 @@ export const waValid = (s: string) => /^(0|62)8\d{7,11}$/.test(normalWa(s))
 const mapsValid = (s: string) => {
   try {
     const u = new URL(s.trim())
-    return /^https?:$/.test(u.protocol) && /(^|\.)(google\.[a-z.]+|goo\.gl|maps\.app\.goo\.gl)$/.test(u.hostname)
+    // Sama dengan aturan server (StoreSubmissionRequest): hanya https + host Google.
+    return u.protocol === 'https:' && /(^|\.)(google\.(com|co\.id|[a-z]{2,3})|goo\.gl)$/.test(u.hostname)
   } catch {
     return false
   }

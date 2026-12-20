@@ -24,6 +24,7 @@ function bacaDraf(): { langkah: number; data: DrafPengajuan } {
     if (!mentah?.data) throw new Error('kosong')
     const d = { ...awal(), ...mentah.data, setuju: false }
     if (!Array.isArray(d.kamar) || d.kamar.length === 0) d.kamar = [kamarBaru()]
+    else d.kamar = d.kamar.map((k) => ({ ...kamarBaru(), ...k, fasilitas: Array.isArray(k?.fasilitas) ? k.fasilitas : [] }))
     const l = Number(mentah.langkah)
     return { langkah: Number.isInteger(l) && l >= 1 && l <= JUMLAH_LANGKAH ? l : 1, data: d }
   } catch {
@@ -172,6 +173,7 @@ export default function Daftar() {
         const pesan = Object.values(e.errors).flat()[0] ?? e.message
         setGalatKirim('turnstile_token' in e.errors ? pesan : `Data ditolak: ${pesan}`)
       } else if (e instanceof GalatServer && e.status === 429) setGalatKirim(e.message)
+      else if (e instanceof GalatServer && e.status === 413) setGalatKirim('Ukuran total foto terlalu besar. Kurangi jumlah foto atau pakai foto yang lebih kecil.')
       else setGalatKirim('Pengajuan gagal dikirim. Isian Anda aman, silakan coba lagi.')
     } finally {
       sedangKirim.current = false

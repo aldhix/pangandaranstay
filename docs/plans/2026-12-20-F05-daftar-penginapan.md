@@ -32,6 +32,9 @@ UI disetujui: dafae53
 3. backend (4c): `POST /api/submissions` (multipart) — FormRequest, verifikasi Turnstile lewat `config()`, simpan foto di disk privat, transaksi + Feature test.
 4. frontend (4c, paralel): sambung API + widget Turnstile (`config.ts`), hapus data tiruan, test + `e2e/daftar.spec.ts`.
 
+## Catatan review (SARAN ditunda)
+- Logika simpan → `SubmissionService`, foto disimpan sebelum transaksi · 422 server → pindah ke langkah/isian terkait · `Daftar.tsx` > 200 baris · Turnstile cek `hostname` + tolak kunci uji di production · F06: foto disk privat perlu disalin ke publik saat terbit.
+
 ## Kontrak API
 `POST /api/submissions` · publik, `multipart/form-data`, throttle 5/menit per IP · nilai pilihan dari `GET /api/catalog/options`
 | Field | Aturan |

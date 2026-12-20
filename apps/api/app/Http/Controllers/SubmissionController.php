@@ -15,7 +15,11 @@ use Illuminate\Support\Str;
 class SubmissionController extends Controller
 {
     /** Disk privat: foto pengajuan tidak bisa diakses publik sebelum diterbitkan. */
-    public const DISK = 'local';
+    /** Disk privat foto pengajuan (env SUBMISSIONS_DISK, bawaan local). */
+    public static function disk(): string
+    {
+        return (string) config('filesystems.submissions_disk', 'local');
+    }
 
     private const SLUG_ATTEMPTS = 3;
 
@@ -35,7 +39,7 @@ class SubmissionController extends Controller
                     break;
                 } catch (UniqueConstraintViolationException $e) {
                     // slug direbut permintaan lain: bersihkan foto percobaan ini, coba lagi dengan akhiran acak
-                    Storage::disk(self::DISK)->delete($stored);
+                    Storage::disk(self::disk())->delete($stored);
                     $stored = [];
                     if ($attempt + 1 >= self::SLUG_ATTEMPTS) {
                         throw $e;
@@ -43,7 +47,7 @@ class SubmissionController extends Controller
                 }
             }
         } catch (\Throwable $e) {
-            Storage::disk(self::DISK)->delete($stored);
+            Storage::disk(self::disk())->delete($stored);
             throw $e;
         }
 
@@ -96,7 +100,7 @@ class SubmissionController extends Controller
     {
         $paths = [];
         foreach (array_values($files) as $file) {
-            $path = $file->store('submissions', self::DISK);
+            $path = $file->store('submissions', self::disk());
             if ($path === false) {
                 throw new \RuntimeException('Gagal menyimpan foto.');
             }

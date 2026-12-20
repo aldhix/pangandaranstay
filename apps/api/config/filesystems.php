@@ -28,6 +28,9 @@ return [
     |
     */
 
+    // F05: disk privat untuk foto pengajuan (production: bucket privat permanen).
+    'submissions_disk' => env('SUBMISSIONS_DISK', 'local'),
+
     'disks' => [
 
         'local' => [
