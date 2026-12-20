@@ -2,7 +2,7 @@
 
 Estimasi: Claude ±80 menit · Anda ±15 menit · kuota sedang · jalur fitur
 Pengerjaan: subagen (fitur besar, web + api): frontend 4a, lalu backend + frontend paralel 4c · PRD: §4.1 Beranda, §5
-UI disetujui: -
+UI disetujui: b9a8b13
 
 ## Layar
 - `/` Beranda: tombol "Filter (n)" di bar lengket → panel (HP: dari bawah, desktop: dari kanan): Jenis hari (Semua/Weekday/Weekend/Libur) · Harga (4 chip) · Tamu (− / +, 1–20) · Fasilitas penginapan · Fasilitas kamar · "Reset" + "Tampilkan N penginapan". Card: "Weekend Rp350.000/malam" bila jenis hari dipilih.
@@ -31,4 +31,21 @@ UI disetujui: -
 3. backend (4c): perluas `/api/catalog/options` + `/api/accommodations` (filter tipe kamar yang sama, harga per jenis hari, SQLite + MySQL) + Feature test.
 4. frontend (4c, paralel): sambung API, hapus mock, test + `e2e/filter.spec.ts`.
 
-## Kontrak API (ditulis setelah UI disetujui)
+## Kontrak API
+`GET /api/catalog/options` · F01 + 3 kunci baru (urutan tetap seperti di bawah):
+`{ "categories": [...], "locations": [...], "facilities": { "accommodation": [ { "key": "wifi", "label": "Wi-Fi" } ], "room": [ { "key": "ac", "label": "AC" } ] }, "price_ranges": [ { "key": "lt300", "label": "< 300rb", "min": null, "max": 300000 } ], "day_types": [ { "key": "weekday", "label": "Weekday" } ] }`
+Isi: penginapan `wifi,parking,pool,restaurant,beach_access`; kamar `ac,tv,private_bathroom,hot_water,bed`; harga `lt300 (<300rb), 300_500, 500_1000, gt1000 (≥1jt)` (min inklusif, max eksklusif); hari `weekday,weekend,holiday (Libur)`. Satu sumber: `config/catalog.php`.
+
+`GET /api/accommodations` · query F01 + :
+| Query | Tipe | Keterangan |
+|---|---|---|
+| `day_type` | `weekday`\|`weekend`\|`holiday` | harga, filter harga, urutan pakai tarif ini |
+| `price_range` | key `price_ranges` | dicek pada tipe kamar |
+| `guests` | int 1–20 | `capacity >= guests` |
+| `facilities` | key dipisah koma | kunci penginapan → `accommodations.facilities`; kunci kamar → tipe kamar |
+Harga + tamu + fasilitas kamar harus cocok di **tipe kamar yang sama**; `price_from` = tarif terendah dari tipe kamar yang cocok. Respons item + `"day_type": { "key": "weekend", "label": "Weekend" }` (atau `null` tanpa `day_type`).
+422 `{ "message": "Fasilitas tidak dikenal.", "errors": { "facilities": ["Fasilitas tidak dikenal."] } }`
+422 `{ "message": "Jumlah tamu 1 sampai 20.", "errors": { "guests": ["Jumlah tamu 1 sampai 20."] } }`
+422 `{ "message": "Jenis hari tidak valid.", "errors": { "day_type": ["Jenis hari tidak valid."] } }`
+422 `{ "message": "Rentang harga tidak valid.", "errors": { "price_range": ["Rentang harga tidak valid."] } }`
+Web: `hari`/`harga`/`tamu`/`fasilitas` di URL → `day_type`/`price_range`/`guests`/`facilities`. Angka "Tampilkan N" = `meta.total` dari `per_page=1`.
