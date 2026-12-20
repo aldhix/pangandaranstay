@@ -11,6 +11,8 @@ export type Penginapan = {
   location: Pilihan
   image: string | null
   price_from: number
+  /** F02: terisi bila filter jenis hari dipilih; price_from lalu = tarif hari itu. */
+  day_type?: OpsiItem | null
   updated_at: string
 }
 
@@ -20,6 +22,28 @@ export type ResponKatalog = { data: Penginapan[]; meta: MetaHalaman }
 
 export type Urutan = 'terbaru' | 'harga_asc' | 'harga_desc'
 
-export type FilterKatalog = { q: string; kategori: string; kawasan: string; urut: Urutan }
+export type FilterKatalog = {
+  q: string
+  kategori: string
+  kawasan: string
+  urut: Urutan
+  /** F02 */
+  hari: string
+  harga: string
+  tamu: string
+  fasilitas: string[]
+}
+
+/** Bagian filter yang diatur di PanelFilter (draf). */
+export type DrafFilter = Pick<FilterKatalog, 'hari' | 'harga' | 'tamu' | 'fasilitas'>
+
+export type OpsiItem = { key: string; label: string }
+export type RentangHarga = OpsiItem & { min: number | null; max: number | null }
+/** F02: opsi filter dari /catalog/options (satu sumber; web tidak menyalin daftarnya). */
+export type OpsiFilter = {
+  facilities: { accommodation: OpsiItem[]; room: OpsiItem[] }
+  price_ranges: RentangHarga[]
+  day_types: OpsiItem[]
+}
 
 export type PilihanKatalog = { categories: Pilihan[]; locations: Pilihan[] }

@@ -30,7 +30,11 @@ export function KartuPenginapan({ item }: { item: Penginapan }) {
           {item.location.name}
         </p>
         <p className="mt-2 text-sm">
-          <span className="text-xs text-muted">mulai </span>
+          {item.day_type ? (
+            <span className="text-xs text-muted">{item.day_type.label} </span>
+          ) : (
+            <span className="text-xs text-muted">mulai </span>
+          )}
           <span className="font-semibold tabular-nums">{rupiah.format(item.price_from).replace(/\s/g, '')}</span>
           <span className="text-xs text-muted"> /malam</span>
         </p>

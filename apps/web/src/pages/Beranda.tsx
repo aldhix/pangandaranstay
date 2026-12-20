@@ -1,12 +1,13 @@
-import { Loader2, Search, SearchX, TriangleAlert } from 'lucide-react'
+import { Loader2, Search, SearchX, SlidersHorizontal, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ambilKatalog, ambilPilihan } from '../api/katalog.ts'
+import { ambilKatalog, ambilOpsiFilter, ambilPilihan, hitungKatalog } from '../api/katalog.ts'
 import { KartuPenginapan } from '../components/KartuPenginapan.tsx'
+import { PanelFilter, hitungFilterAktif } from '../components/PanelFilter.tsx'
 import { Pilih } from '../components/Pilih.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { SkeletonKartu } from '../components/Skeleton.tsx'
 import { useFilterUrl } from '../hooks/useFilterUrl.ts'
-import type { MetaHalaman, Penginapan, PilihanKatalog, Urutan } from '../types/api.ts'
+import type { MetaHalaman, OpsiFilter, Penginapan, PilihanKatalog, Urutan } from '../types/api.ts'
 
 type Status = 'memuat' | 'ok' | 'gagal'
 
@@ -41,6 +42,9 @@ export default function Beranda() {
   const [muatLagi, setMuatLagi] = useState(false)
   const [galatLagi, setGalatLagi] = useState(false)
   const [ulang, setUlang] = useState(0)
+  const [opsi, setOpsi] = useState<OpsiFilter | null>(null)
+  const [panelBuka, setPanelBuka] = useState(false)
+  const tutupPanel = useCallback(() => setPanelBuka(false), [])
   const lagiRef = useRef<AbortController | null>(null)
 
   // Pilihan kategori/kawasan dari "API".
@@ -48,6 +52,15 @@ export default function Beranda() {
     const ctrl = new AbortController()
     ambilPilihan(ctrl.signal)
       .then(setPilihan)
+      .catch(() => undefined)
+    return () => ctrl.abort()
+  }, [])
+
+  // Opsi fasilitas, rentang harga, jenis hari (satu sumber: /catalog/options).
+  useEffect(() => {
+    const ctrl = new AbortController()
+    ambilOpsiFilter(ctrl.signal)
+      .then(setOpsi)
       .catch(() => undefined)
     return () => ctrl.abort()
   }, [])
@@ -108,7 +121,8 @@ export default function Beranda() {
       })
   }, [filter, meta, muatLagi])
 
-  const reset = () => setFilter({ q: '', kategori: '', kawasan: '', urut: 'terbaru' })
+  const reset = () => setFilter({ q: '', kategori: '', kawasan: '', urut: 'terbaru', hari: '', harga: '', tamu: '', fasilitas: [] })
+  const jumlahAktif = hitungFilterAktif(filter)
   const adaLagi = meta !== null && meta.current_page < meta.last_page
 
   return (
@@ -150,6 +164,21 @@ export default function Beranda() {
             ))}
           </div>
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setPanelBuka(true)}
+              aria-haspopup="dialog"
+              aria-label={jumlahAktif > 0 ? `Filter (${jumlahAktif})` : 'Filter'}
+              className="sentuh inline-flex h-9 shrink-0 items-center gap-2 rounded-full border bg-surface px-4 text-sm transition-colors duration-150 ease-out hover:border-accent"
+            >
+              <SlidersHorizontal className="size-4" aria-hidden="true" />
+              <span aria-hidden="true">Filter</span>
+              {jumlahAktif > 0 && (
+                <span aria-hidden="true" className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-medium text-accent-fg">
+                  {jumlahAktif}
+                </span>
+              )}
+            </button>
             <Pilih label="Kawasan" value={filter.kawasan} onChange={(v) => setFilter({ kawasan: v })} className="min-w-0 flex-1 sm:w-48 sm:flex-none">
               <option value="">Semua kawasan</option>
               {pilihan.locations.map((l) => (
@@ -168,6 +197,15 @@ export default function Beranda() {
           </div>
         </div>
       </div>
+
+      <PanelFilter
+        buka={panelBuka}
+        onTutup={tutupPanel}
+        opsi={opsi}
+        filter={filter}
+        onTerapkan={(d) => setFilter(d)}
+        hitung={hitungKatalog}
+      />
 
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
         <div>
