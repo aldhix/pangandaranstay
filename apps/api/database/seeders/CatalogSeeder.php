@@ -71,7 +71,7 @@ class CatalogSeeder extends Seeder
             'description' => "$name menawarkan kamar nyaman dekat objek wisata di {$location->name}, cocok untuk liburan keluarga.",
             'address' => "Jl. Raya {$location->name} No. ".($i + 1).', Pangandaran, Jawa Barat',
             'maps_url' => 'https://maps.google.com/?q='.urlencode("$name {$location->name}"),
-            'facilities' => ['WiFi', 'AC', 'Sarapan', 'Parkir'],
+            'facilities' => array_slice(['wifi', 'parking', 'restaurant', 'pool', 'beach_access'], 0, 2 + ($i % 4)),
             'images' => [$photo(0), $photo(1), $photo(2)],
             'contact_name' => 'Pengelola '.$name,
             'whatsapp_number' => '62812345'.str_pad((string) (1000 + $i), 5, '0', STR_PAD_LEFT),
@@ -90,7 +90,7 @@ class CatalogSeeder extends Seeder
                 'price_weekday' => (int) $weekday,
                 'price_weekend' => (int) round($weekday * $weekendX, -3),
                 'price_holiday' => (int) round($weekday * $holidayX, -3),
-                'facilities' => ['AC', 'Kamar mandi dalam'],
+                'facilities' => array_slice(['ac', 'private_bathroom', 'tv', 'hot_water', 'bed'], 0, 2 + ($i % 4)),
                 'images' => [],
             ]);
         }

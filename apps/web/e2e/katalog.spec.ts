@@ -7,6 +7,9 @@ const pilihan = {
     { id: 2, name: 'Villa' },
   ],
   locations: [{ id: 1, name: 'Pantai Pangandaran' }],
+  facilities: { accommodation: [{ key: 'wifi', label: 'Wi-Fi' }], room: [{ key: 'ac', label: 'AC' }] },
+  price_ranges: [{ key: 'lt300', label: '< 300rb', min: null, max: 300000 }],
+  day_types: [{ key: 'weekday', label: 'Weekday' }],
 }
 
 const baris = (id: number, name: string, category: { id: number; name: string }) => ({
@@ -17,6 +20,7 @@ const baris = (id: number, name: string, category: { id: number; name: string })
   location: { id: 1, name: 'Pantai Pangandaran' },
   image: null as string | null,
   price_from: 450000 + id * 1000,
+  day_type: null,
   updated_at: '2026-12-20T08:00:00.000000Z',
 })
 const hotel = { id: 1, name: 'Hotel' }

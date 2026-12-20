@@ -1,12 +1,13 @@
-import { Loader2, Search, SearchX, TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ambilKatalog, ambilPilihan } from '../api/katalog.ts'
+import { Loader2, Search, SearchX, SlidersHorizontal, TriangleAlert } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ambilKatalog, ambilOpsiFilter, hitungKatalog } from '../api/katalog.ts'
 import { KartuPenginapan } from '../components/KartuPenginapan.tsx'
+import { PanelFilter, hitungFilterAktif } from '../components/PanelFilter.tsx'
 import { Pilih } from '../components/Pilih.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { SkeletonKartu } from '../components/Skeleton.tsx'
-import { useFilterUrl } from '../hooks/useFilterUrl.ts'
-import type { MetaHalaman, Penginapan, PilihanKatalog, Urutan } from '../types/api.ts'
+import { saringDenganOpsi, useFilterUrl } from '../hooks/useFilterUrl.ts'
+import type { MetaHalaman, OpsiFilter, Penginapan, PilihanKatalog, Urutan } from '../types/api.ts'
 
 type Status = 'memuat' | 'ok' | 'gagal'
 
@@ -41,16 +42,35 @@ export default function Beranda() {
   const [muatLagi, setMuatLagi] = useState(false)
   const [galatLagi, setGalatLagi] = useState(false)
   const [ulang, setUlang] = useState(0)
+  const [opsi, setOpsi] = useState<OpsiFilter | null>(null)
+  const [opsiSelesai, setOpsiSelesai] = useState(false)
+  const [panelBuka, setPanelBuka] = useState(false)
+  const tutupPanel = useCallback(() => setPanelBuka(false), [])
   const lagiRef = useRef<AbortController | null>(null)
 
-  // Pilihan kategori/kawasan dari "API".
+  // Satu request /catalog/options: kategori, kawasan, fasilitas, rentang harga, jenis hari.
+  const [opsiGagal, setOpsiGagal] = useState(false)
+  const [opsiCoba, setOpsiCoba] = useState(0)
   useEffect(() => {
     const ctrl = new AbortController()
-    ambilPilihan(ctrl.signal)
-      .then(setPilihan)
-      .catch(() => undefined)
+    setOpsiGagal(false)
+    ambilOpsiFilter(ctrl.signal)
+      .then((o) => {
+        setPilihan({ categories: o.categories, locations: o.locations })
+        setOpsi({ facilities: o.facilities, price_ranges: o.price_ranges, day_types: o.day_types })
+        setOpsiSelesai(true)
+      })
+      .catch(() => {
+        if (ctrl.signal.aborted) return
+        setOpsiGagal(true)
+        setOpsiSelesai(true)
+      })
     return () => ctrl.abort()
-  }, [])
+  }, [opsiCoba])
+
+  // Nilai URL yang tak dikenal opsi API diabaikan (tunggu opsi bila URL memuat filter F02).
+  const efektif = useMemo(() => saringDenganOpsi(filter, opsi), [filter, opsi])
+  const tungguOpsi = !opsiSelesai && (filter.hari !== '' || filter.harga !== '' || filter.fasilitas.length > 0)
 
   // Kotak cari mengikuti URL (tombol kembali, reset).
   const [qLama, setQLama] = useState(filter.q)
@@ -68,12 +88,13 @@ export default function Beranda() {
 
   // Muat halaman 1 tiap filter berubah; balasan lama dibuang.
   useEffect(() => {
+    if (tungguOpsi) return
     const ctrl = new AbortController()
     lagiRef.current?.abort()
     setStatus('memuat')
     setMuatLagi(false)
     setGalatLagi(false)
-    ambilKatalog(filter, 1, ctrl.signal)
+    ambilKatalog(efektif, 1, ctrl.signal)
       .then((r) => {
         setItems(r.data)
         setMeta(r.meta)
@@ -83,7 +104,7 @@ export default function Beranda() {
         if (!ctrl.signal.aborted) setStatus('gagal')
       })
     return () => ctrl.abort()
-  }, [filter, ulang])
+  }, [efektif, ulang, tungguOpsi])
 
   const lagi = useCallback(() => {
     if (!meta || muatLagi) return
@@ -91,7 +112,7 @@ export default function Beranda() {
     lagiRef.current = ctrl
     setMuatLagi(true)
     setGalatLagi(false)
-    ambilKatalog(filter, meta.current_page + 1, ctrl.signal)
+    ambilKatalog(efektif, meta.current_page + 1, ctrl.signal)
       .then((r) => {
         setItems((lama) => {
           const ada = new Set(lama.map((p) => p.id))
@@ -106,9 +127,10 @@ export default function Beranda() {
           setMuatLagi(false)
         }
       })
-  }, [filter, meta, muatLagi])
+  }, [efektif, meta, muatLagi])
 
-  const reset = () => setFilter({ q: '', kategori: '', kawasan: '', urut: 'terbaru' })
+  const reset = () => setFilter({ q: '', kategori: '', kawasan: '', urut: 'terbaru', hari: '', harga: '', tamu: '', fasilitas: [] })
+  const jumlahAktif = hitungFilterAktif(efektif)
   const adaLagi = meta !== null && meta.current_page < meta.last_page
 
   return (
@@ -150,6 +172,21 @@ export default function Beranda() {
             ))}
           </div>
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setPanelBuka(true)}
+              aria-haspopup="dialog"
+              aria-label={jumlahAktif > 0 ? `Filter (${jumlahAktif})` : 'Filter'}
+              className="sentuh inline-flex h-9 shrink-0 items-center gap-2 rounded-full border bg-surface px-4 text-sm transition-colors duration-150 ease-out hover:border-accent"
+            >
+              <SlidersHorizontal className="size-4" aria-hidden="true" />
+              <span aria-hidden="true">Filter</span>
+              {jumlahAktif > 0 && (
+                <span aria-hidden="true" className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-medium text-accent-fg">
+                  {jumlahAktif}
+                </span>
+              )}
+            </button>
             <Pilih label="Kawasan" value={filter.kawasan} onChange={(v) => setFilter({ kawasan: v })} className="min-w-0 flex-1 sm:w-48 sm:flex-none">
               <option value="">Semua kawasan</option>
               {pilihan.locations.map((l) => (
@@ -168,6 +205,17 @@ export default function Beranda() {
           </div>
         </div>
       </div>
+
+      <PanelFilter
+        buka={panelBuka}
+        onTutup={tutupPanel}
+        opsi={opsi}
+        opsiGagal={opsiGagal}
+        onCobaLagi={() => setOpsiCoba((n) => n + 1)}
+        filter={efektif}
+        onTerapkan={(d) => setFilter(d)}
+        hitung={hitungKatalog}
+      />
 
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
         <div>

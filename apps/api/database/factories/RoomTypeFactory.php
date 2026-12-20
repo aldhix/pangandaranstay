@@ -18,7 +18,7 @@ class RoomTypeFactory extends Factory
             'price_weekday' => 300000,
             'price_weekend' => 400000,
             'price_holiday' => 500000,
-            'facilities' => ['AC'],
+            'facilities' => ['ac'],
             'images' => [],
         ];
     }

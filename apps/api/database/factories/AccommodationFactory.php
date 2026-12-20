@@ -23,7 +23,7 @@ class AccommodationFactory extends Factory
             'description' => fake()->paragraph(),
             'address' => fake()->address(),
             'maps_url' => 'https://maps.google.com/?q='.fake()->numberBetween(1, 9999),
-            'facilities' => ['WiFi', 'AC'],
+            'facilities' => ['wifi', 'parking'],
             'images' => ['https://picsum.photos/id/1011/800/600'],
             'contact_name' => fake()->name(),
             'whatsapp_number' => '6281234567890',
