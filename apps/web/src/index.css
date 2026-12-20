@@ -8,7 +8,7 @@
 
 /* Nilai warna per tema. Hanya file ini yang menulis kode warna. */
 :root {
-  --bg: #f8fafc;        /* latar halaman */
+  --bg: #ffffff;        /* latar halaman (putih, keputusan owner) */
   --surface: #ffffff;   /* kartu, panel, isian */
   --surface-2: #f1f5f9; /* arah kursor, baris dipilih, skeleton */
   --line: #e2e8f0;      /* garis pemisah, tepi isian */
@@ -16,8 +16,6 @@
   --muted: #64748b;     /* teks keterangan (kontras ≥ 4,5:1) */
   --accent: #0b6bcb;    /* aksen (biru ombak logo, lihat docs/KEPUTUSAN.md): tombol utama, tautan, menu aktif, fokus */
   --accent-fg: #ffffff; /* teks di atas aksen */
-  --on-photo: #ffffff;  /* teks di atas foto sampul */
-  --photo-overlay: rgb(2 6 23 / 0.5); /* lapisan gelap di atas foto agar teks terbaca */
   --success: #15803d;
   --warning: #b45309;
   --danger: #dc2626;
@@ -32,8 +30,6 @@
   --muted: #9ca3af;
   --accent: #29b6f6;
   --accent-fg: #0b1120;
-  --on-photo: #ffffff;
-  --photo-overlay: rgb(2 6 23 / 0.62);
   --success: #4ade80;
   --warning: #fbbf24;
   --danger: #f87171;
@@ -51,8 +47,6 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
-  --color-on-photo: var(--on-photo);
-  --color-photo-overlay: var(--photo-overlay);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);

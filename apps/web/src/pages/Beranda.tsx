@@ -9,8 +9,6 @@ import type { MetaHalaman, Penginapan, PilihanKatalog, Urutan } from '../types/a
 
 type Status = 'memuat' | 'ok' | 'gagal'
 
-// Foto sampul sementara (4a). Sebelum rilis diganti foto pantai Pangandaran asli di public/sampul.jpg.
-const fotoSampul = 'https://picsum.photos/id/1050/1600/900'
 
 const urutan: { nilai: Urutan; label: string }[] = [
   { nilai: 'terbaru', label: 'Terbaru' },
@@ -113,22 +111,20 @@ export default function Beranda() {
 
   return (
     <div className="min-h-dvh">
-      <header className="relative isolate overflow-hidden">
-        <img src={fotoSampul} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-photo-overlay" />
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-3 text-on-photo sm:pb-12">
+      <header className="bg-surface">
+        <div className="mx-auto max-w-6xl px-4 pb-6 pt-3 sm:pb-8">
           <div className="flex h-10 items-center justify-between">
             <span className="flex items-center gap-2 text-base font-semibold">
-              <span className="grid size-9 place-items-center rounded-lg bg-surface">
-                <img src="/logo.svg" alt="" width="28" height="28" className="size-7" />
+              <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
+              <span>
+                Pangandaran<span className="text-accent">Stay</span>
               </span>
-              <span>PangandaranStay</span>
             </span>
-            <PilihTema className="border-transparent bg-surface" />
+            <PilihTema />
           </div>
-          <p className="mt-8 text-xs font-medium tracking-wide uppercase opacity-90 sm:mt-12">Katalog penginapan Pangandaran</p>
+          <p className="mt-6 text-xs font-medium tracking-wide text-accent uppercase sm:mt-10">Katalog penginapan Pangandaran</p>
           <h1 className="mt-2 max-w-xl text-2xl font-semibold leading-tight sm:text-3xl">Temukan penginapan terbaik untuk liburanmu.</h1>
-          <div className="relative mt-6 sm:max-w-lg">
+          <div className="relative mt-5 sm:max-w-lg">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
@@ -136,13 +132,13 @@ export default function Beranda() {
               onChange={(e) => setTeks(e.target.value)}
               placeholder="Cari nama hotel, villa, homestay…"
               aria-label="Cari nama penginapan"
-              className="h-11 w-full rounded-full border-0 bg-surface pl-10 pr-4 text-sm text-fg shadow-lg placeholder:text-muted focus-visible:outline-accent"
+              className="h-11 w-full rounded-full border bg-surface pl-10 pr-4 text-sm transition-colors duration-150 ease-out placeholder:text-muted hover:border-accent focus-visible:outline-accent"
             />
           </div>
         </div>
       </header>
 
-      <div className="sticky top-0 z-10 border-b bg-bg/90 backdrop-blur">
+      <div className="sticky top-0 z-10 border-b bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
           <div className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori">
             <Chip aktif={filter.kategori === ''} onClick={() => setFilter({ kategori: '' })}>
