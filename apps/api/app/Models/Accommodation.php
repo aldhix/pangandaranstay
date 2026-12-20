@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\AccommodationFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Accommodation extends Model
+{
+    /** @use HasFactory<AccommodationFactory> */
+    use HasFactory;
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    protected $fillable = [
+        'category_id', 'location_id', 'name', 'slug', 'description', 'address', 'maps_url',
+        'facilities', 'images', 'contact_name', 'whatsapp_number', 'status',
+        'rejection_reason', 'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'facilities' => 'array',
+            'images' => 'array',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
+    }
+
+    public function roomTypes(): HasMany
+    {
+        return $this->hasMany(RoomType::class);
+    }
+}
