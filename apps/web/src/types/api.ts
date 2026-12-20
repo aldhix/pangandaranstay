@@ -11,8 +11,8 @@ export type Penginapan = {
   location: Pilihan
   image: string | null
   price_from: number
-  /** F02: terisi bila filter jenis hari dipilih; price_from lalu = tarif hari itu. */
-  day_type?: OpsiItem | null
+  /** F02: terisi bila filter jenis hari dipilih (price_from = tarif hari itu), selain itu null. */
+  day_type: OpsiItem | null
   updated_at: string
 }
 
@@ -47,3 +47,5 @@ export type OpsiFilter = {
 }
 
 export type PilihanKatalog = { categories: Pilihan[]; locations: Pilihan[] }
+/** Respons lengkap GET /catalog/options. */
+export type OpsiKatalog = PilihanKatalog & OpsiFilter

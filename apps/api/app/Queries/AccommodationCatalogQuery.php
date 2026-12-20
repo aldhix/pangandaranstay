@@ -3,6 +3,7 @@
 namespace App\Queries;
 
 use App\Models\Accommodation;
+use App\Models\RoomType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -21,25 +22,68 @@ class AccommodationCatalogQuery
 
     public const MAX_PER_PAGE = 50;
 
+    /** @return list<string> */
+    public static function facilityKeys(): array
+    {
+        return [
+            ...array_column(config('catalog.facilities.accommodation'), 'key'),
+            ...array_column(config('catalog.facilities.room'), 'key'),
+        ];
+    }
+
     /**
-     * @param  array{q?: ?string, category_id?: ?int, location_id?: ?int, sort?: ?string, per_page?: ?int}  $filters
+     * @param  array{q?: ?string, category_id?: ?int, location_id?: ?int, sort?: ?string, per_page?: ?int, day_type?: ?string, price_range?: ?string, guests?: ?int, facilities?: ?list<string>}  $filters
      */
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $priceFrom = '(SELECT MIN(CASE
-                WHEN rt.price_weekday <= rt.price_weekend AND rt.price_weekday <= rt.price_holiday THEN rt.price_weekday
-                WHEN rt.price_weekend <= rt.price_holiday THEN rt.price_weekend
-                ELSE rt.price_holiday END)
-            FROM room_types rt WHERE rt.accommodation_id = accommodations.id)';
+        $dayType = $filters['day_type'] ?? null;
+        $rate = $dayType !== null
+            ? 'room_types.price_'.$dayType // $dayType sudah divalidasi terhadap config
+            : 'CASE
+                WHEN room_types.price_weekday <= room_types.price_weekend AND room_types.price_weekday <= room_types.price_holiday THEN room_types.price_weekday
+                WHEN room_types.price_weekend <= room_types.price_holiday THEN room_types.price_weekend
+                ELSE room_types.price_holiday END';
+
+        // Tipe kamar yang cocok: harga + tamu + fasilitas kamar harus pada baris yang sama.
+        $rooms = RoomType::query()->toBase()
+            ->from('room_types')
+            ->whereColumn('room_types.accommodation_id', 'accommodations.id');
+
+        $range = collect(config('catalog.price_ranges'))->firstWhere('key', $filters['price_range'] ?? null);
+        if ($range !== null) {
+            if ($range['min'] !== null) {
+                $rooms->whereRaw("($rate) >= ?", [$range['min']]);
+            }
+            if ($range['max'] !== null) {
+                $rooms->whereRaw("($rate) < ?", [$range['max']]);
+            }
+        }
+        if (! empty($filters['guests'])) {
+            $rooms->where('room_types.capacity', '>=', $filters['guests']);
+        }
+
+        $roomKeys = array_column(config('catalog.facilities.room'), 'key');
+        $accommodationKeys = array_column(config('catalog.facilities.accommodation'), 'key');
+        foreach ($filters['facilities'] ?? [] as $key) {
+            if (in_array($key, $roomKeys, true)) {
+                $rooms->whereJsonContains('room_types.facilities', $key);
+            }
+        }
+
+        $priceFrom = (clone $rooms)->selectRaw("MIN($rate)");
 
         $query = Accommodation::query()
             ->select('accommodations.*')
-            ->selectRaw("$priceFrom AS price_from")
+            ->selectSub($priceFrom, 'price_from')
             ->with(['category:id,name', 'location:id,name'])
             ->where('status', Accommodation::STATUS_PUBLISHED)
-            ->whereExists(fn ($sub) => $sub->select(DB::raw(1))
-                ->from('room_types')
-                ->whereColumn('room_types.accommodation_id', 'accommodations.id'));
+            ->whereExists((clone $rooms)->select(DB::raw(1)));
+
+        foreach ($filters['facilities'] ?? [] as $key) {
+            if (in_array($key, $accommodationKeys, true)) {
+                $query->whereJsonContains('accommodations.facilities', $key);
+            }
+        }
 
         if (filled($filters['q'] ?? null)) {
             // Escape '!' agar % dan _ dicocokkan harfiah di SQLite dan MySQL.
@@ -55,7 +99,14 @@ class AccommodationCatalogQuery
 
         $this->applySort($query, $filters['sort'] ?? self::SORT_TERBARU);
 
-        return $query->paginate($filters['per_page'] ?? self::DEFAULT_PER_PAGE);
+        $page = $query->paginate($filters['per_page'] ?? self::DEFAULT_PER_PAGE);
+
+        $info = $dayType !== null
+            ? collect(config('catalog.day_types'))->firstWhere('key', $dayType)
+            : null;
+        $page->getCollection()->each(fn (Accommodation $a) => $a->setAttribute('day_type_info', $info));
+
+        return $page;
     }
 
     private function applySort(Builder $query, string $sort): void

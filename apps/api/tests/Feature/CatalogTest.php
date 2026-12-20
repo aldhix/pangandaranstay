@@ -40,9 +40,9 @@ class CatalogTest extends TestCase
         $res = $this->getJson('/api/accommodations')->assertOk();
         $res->assertJsonPath('meta.total', 1)->assertJsonCount(1, 'data');
         $res->assertJsonPath('data.0.id', $ok->id);
-        $res->assertJsonStructure(['data' => [['id', 'slug', 'name', 'category' => ['id', 'name'], 'location' => ['id', 'name'], 'image', 'price_from', 'updated_at']], 'meta' => ['current_page', 'last_page', 'per_page', 'total']]);
+        $res->assertJsonStructure(['data' => [['id', 'slug', 'name', 'category' => ['id', 'name'], 'location' => ['id', 'name'], 'image', 'price_from', 'updated_at', 'day_type']], 'meta' => ['current_page', 'last_page', 'per_page', 'total']]);
         $item = $res->json('data.0');
-        $this->assertSame(['id', 'slug', 'name', 'category', 'location', 'image', 'price_from', 'updated_at'], array_keys($item));
+        $this->assertSame(['id', 'slug', 'name', 'category', 'location', 'image', 'price_from', 'updated_at', 'day_type'], array_keys($item));
         $this->assertStringNotContainsString('contact_name', $res->getContent());
         $this->assertStringNotContainsString('whatsapp_number', $res->getContent());
         $this->assertStringNotContainsString('rejection_reason', $res->getContent());
@@ -144,6 +144,9 @@ class CatalogTest extends TestCase
         $this->getJson('/api/catalog/options')->assertOk()->assertExactJson([
             'categories' => [['id' => 2, 'name' => 'Hotel'], ['id' => 1, 'name' => 'Villa']],
             'locations' => [['id' => 2, 'name' => 'Batu Karas'], ['id' => 1, 'name' => 'Madasari']],
+            'facilities' => config('catalog.facilities'),
+            'price_ranges' => config('catalog.price_ranges'),
+            'day_types' => config('catalog.day_types'),
         ]);
     }
 

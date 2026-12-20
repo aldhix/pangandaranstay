@@ -1,12 +1,12 @@
 import { Loader2, Search, SearchX, SlidersHorizontal, TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ambilKatalog, ambilOpsiFilter, ambilPilihan, hitungKatalog } from '../api/katalog.ts'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ambilKatalog, ambilOpsiFilter, hitungKatalog } from '../api/katalog.ts'
 import { KartuPenginapan } from '../components/KartuPenginapan.tsx'
 import { PanelFilter, hitungFilterAktif } from '../components/PanelFilter.tsx'
 import { Pilih } from '../components/Pilih.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { SkeletonKartu } from '../components/Skeleton.tsx'
-import { useFilterUrl } from '../hooks/useFilterUrl.ts'
+import { saringDenganOpsi, useFilterUrl } from '../hooks/useFilterUrl.ts'
 import type { MetaHalaman, OpsiFilter, Penginapan, PilihanKatalog, Urutan } from '../types/api.ts'
 
 type Status = 'memuat' | 'ok' | 'gagal'
@@ -43,27 +43,29 @@ export default function Beranda() {
   const [galatLagi, setGalatLagi] = useState(false)
   const [ulang, setUlang] = useState(0)
   const [opsi, setOpsi] = useState<OpsiFilter | null>(null)
+  const [opsiSelesai, setOpsiSelesai] = useState(false)
   const [panelBuka, setPanelBuka] = useState(false)
   const tutupPanel = useCallback(() => setPanelBuka(false), [])
   const lagiRef = useRef<AbortController | null>(null)
 
-  // Pilihan kategori/kawasan dari "API".
-  useEffect(() => {
-    const ctrl = new AbortController()
-    ambilPilihan(ctrl.signal)
-      .then(setPilihan)
-      .catch(() => undefined)
-    return () => ctrl.abort()
-  }, [])
-
-  // Opsi fasilitas, rentang harga, jenis hari (satu sumber: /catalog/options).
+  // Satu request /catalog/options: kategori, kawasan, fasilitas, rentang harga, jenis hari.
   useEffect(() => {
     const ctrl = new AbortController()
     ambilOpsiFilter(ctrl.signal)
-      .then(setOpsi)
-      .catch(() => undefined)
+      .then((o) => {
+        setPilihan({ categories: o.categories, locations: o.locations })
+        setOpsi({ facilities: o.facilities, price_ranges: o.price_ranges, day_types: o.day_types })
+        setOpsiSelesai(true)
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setOpsiSelesai(true)
+      })
     return () => ctrl.abort()
   }, [])
+
+  // Nilai URL yang tak dikenal opsi API diabaikan (tunggu opsi bila URL memuat filter F02).
+  const efektif = useMemo(() => saringDenganOpsi(filter, opsi), [filter, opsi])
+  const tungguOpsi = !opsiSelesai && (filter.hari !== '' || filter.harga !== '' || filter.fasilitas.length > 0)
 
   // Kotak cari mengikuti URL (tombol kembali, reset).
   const [qLama, setQLama] = useState(filter.q)
@@ -81,12 +83,13 @@ export default function Beranda() {
 
   // Muat halaman 1 tiap filter berubah; balasan lama dibuang.
   useEffect(() => {
+    if (tungguOpsi) return
     const ctrl = new AbortController()
     lagiRef.current?.abort()
     setStatus('memuat')
     setMuatLagi(false)
     setGalatLagi(false)
-    ambilKatalog(filter, 1, ctrl.signal)
+    ambilKatalog(efektif, 1, ctrl.signal)
       .then((r) => {
         setItems(r.data)
         setMeta(r.meta)
@@ -96,7 +99,7 @@ export default function Beranda() {
         if (!ctrl.signal.aborted) setStatus('gagal')
       })
     return () => ctrl.abort()
-  }, [filter, ulang])
+  }, [efektif, ulang, tungguOpsi])
 
   const lagi = useCallback(() => {
     if (!meta || muatLagi) return
@@ -104,7 +107,7 @@ export default function Beranda() {
     lagiRef.current = ctrl
     setMuatLagi(true)
     setGalatLagi(false)
-    ambilKatalog(filter, meta.current_page + 1, ctrl.signal)
+    ambilKatalog(efektif, meta.current_page + 1, ctrl.signal)
       .then((r) => {
         setItems((lama) => {
           const ada = new Set(lama.map((p) => p.id))
@@ -119,10 +122,10 @@ export default function Beranda() {
           setMuatLagi(false)
         }
       })
-  }, [filter, meta, muatLagi])
+  }, [efektif, meta, muatLagi])
 
   const reset = () => setFilter({ q: '', kategori: '', kawasan: '', urut: 'terbaru', hari: '', harga: '', tamu: '', fasilitas: [] })
-  const jumlahAktif = hitungFilterAktif(filter)
+  const jumlahAktif = hitungFilterAktif(efektif)
   const adaLagi = meta !== null && meta.current_page < meta.last_page
 
   return (
@@ -202,7 +205,7 @@ export default function Beranda() {
         buka={panelBuka}
         onTutup={tutupPanel}
         opsi={opsi}
-        filter={filter}
+        filter={efektif}
         onTerapkan={(d) => setFilter(d)}
         hitung={hitungKatalog}
       />

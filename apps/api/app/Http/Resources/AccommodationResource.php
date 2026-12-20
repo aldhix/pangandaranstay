@@ -21,6 +21,7 @@ class AccommodationResource extends JsonResource
             'image' => $this->imageUrl(),
             'price_from' => (int) $this->price_from,
             'updated_at' => $this->updated_at?->toJSON(),
+            'day_type' => $this->resource->getAttribute('day_type_info'),
         ];
     }
 

@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { opsiFilterMock } from '../mocks/filter.ts'
+import { pilihanKontrak as opsiFilterMock } from '../test-kontrak.ts'
 import { bacaFilter } from '../hooks/useFilterUrl.ts'
 import type { DrafFilter, FilterKatalog } from '../types/api.ts'
 import { KartuPenginapan } from './KartuPenginapan.tsx'
@@ -112,7 +112,7 @@ describe('bacaFilter F02', () => {
 })
 
 describe('KartuPenginapan F02', () => {
-  const item = { id: 1, slug: 'a', name: 'A', category: { id: 1, name: 'Hotel' }, location: { id: 1, name: 'X' }, image: null, price_from: 350000, updated_at: '' }
+  const item = { id: 1, slug: 'a', name: 'A', category: { id: 1, name: 'Hotel' }, location: { id: 1, name: 'X' }, image: null, price_from: 350000, day_type: null, updated_at: '' }
   it('label hari bila jenis hari dipilih, "mulai" bila tidak', () => {
     const { rerender } = render(<KartuPenginapan item={{ ...item, day_type: { key: 'weekend', label: 'Weekend' } }} />)
     expect(screen.getByText('Weekend')).toBeInTheDocument()

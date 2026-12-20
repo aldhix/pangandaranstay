@@ -193,4 +193,45 @@ describe('Beranda', () => {
     expect(screen.queryByRole('img', { name: 'Villa Karang Hawu' })).not.toBeInTheDocument()
     expect(screen.getAllByText('Villa').length).toBeGreaterThan(0)
   })
+
+  it('F02: filter URL dipetakan ke day_type/price_range/guests/facilities; label hari di card', async () => {
+    const weekend = { ...hotelSurya, price_from: 350000, day_type: { key: 'weekend', label: 'Weekend' } }
+    handler = (url) => (url.pathname.endsWith('/catalog/options') ? json(pilihanKontrak) : json(respon([weekend])))
+    window.history.replaceState(null, '', '/?hari=weekend&harga=300_500&tamu=4&fasilitas=wifi,ac')
+    render(<App />)
+    await screen.findByText('Hotel Surya Pantai')
+    expect(screen.getByText('Weekend')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filter (5)' })).toBeInTheDocument()
+    expect(Object.fromEntries(panggilanKatalog()[0].searchParams)).toEqual({
+      day_type: 'weekend',
+      price_range: '300_500',
+      guests: '4',
+      facilities: 'wifi,ac',
+      sort: 'terbaru',
+      page: '1',
+      per_page: '12',
+    })
+  })
+
+  it('F02: nilai harga/fasilitas yang tak dikenal opsi API diabaikan (tanpa 422)', async () => {
+    window.history.replaceState(null, '', '/?harga=mahal&fasilitas=wifi,kolam_ajaib&hari=weekday')
+    render(<App />)
+    await screen.findByText('Hotel Surya Pantai')
+    const u = panggilanKatalog()
+    expect(u).toHaveLength(1)
+    expect(u[0].searchParams.get('day_type')).toBe('weekday')
+    expect(u[0].searchParams.get('facilities')).toBe('wifi')
+    expect(u[0].searchParams.has('price_range')).toBe(false)
+  })
+
+  it('F02: "Tampilkan N" memakai meta.total dari per_page=1', async () => {
+    handler = (url) => {
+      if (url.pathname.endsWith('/catalog/options')) return json(pilihanKontrak)
+      return url.searchParams.get('per_page') === '1' ? json(respon([hotelSurya], 1, 7, 7)) : json(respon([hotelSurya, villaKarang]))
+    }
+    render(<App />)
+    await screen.findByText('Hotel Surya Pantai')
+    await userEvent.click(screen.getByRole('button', { name: 'Filter' }))
+    expect(await screen.findByRole('button', { name: 'Tampilkan 7 penginapan' })).toBeInTheDocument()
+  })
 })

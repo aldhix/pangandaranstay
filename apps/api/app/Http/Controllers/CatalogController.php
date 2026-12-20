@@ -16,6 +16,9 @@ class CatalogController extends Controller
         return response()->json([
             'categories' => Category::query()->orderBy('name')->orderBy('id')->get(['id', 'name']),
             'locations' => Location::query()->orderBy('name')->orderBy('id')->get(['id', 'name']),
+            'facilities' => config('catalog.facilities'),
+            'price_ranges' => config('catalog.price_ranges'),
+            'day_types' => config('catalog.day_types'),
         ]);
     }
 

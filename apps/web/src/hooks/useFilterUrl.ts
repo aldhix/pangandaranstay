@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { FilterKatalog, Urutan } from '../types/api.ts'
+import type { FilterKatalog, OpsiFilter, Urutan } from '../types/api.ts'
 
 const URUTAN: Urutan[] = ['terbaru', 'harga_asc', 'harga_desc']
 
@@ -22,6 +22,16 @@ export function bacaFilter(search: string): FilterKatalog {
     tamu: /^([1-9]|1\d|20)$/.test(p.get('tamu') ?? '') ? (p.get('tamu') as string) : '',
     fasilitas: [...new Set((p.get('fasilitas') ?? '').split(',').filter(kunciValid))],
   }
+}
+
+/** Nilai hari/harga/fasilitas yang tak dikenal opsi API dibuang (hindari 422). Tanpa opsi: ketiganya dibuang. */
+export function saringDenganOpsi(filter: FilterKatalog, opsi: OpsiFilter | null): FilterKatalog {
+  const hari = opsi?.day_types.some((d) => d.key === filter.hari) ? filter.hari : ''
+  const harga = opsi?.price_ranges.some((r) => r.key === filter.harga) ? filter.harga : ''
+  const kunci = new Set([...(opsi?.facilities.accommodation ?? []), ...(opsi?.facilities.room ?? [])].map((f) => f.key))
+  const fasilitas = filter.fasilitas.filter((k) => kunci.has(k))
+  if (hari === filter.hari && harga === filter.harga && fasilitas.length === filter.fasilitas.length) return filter
+  return { ...filter, hari, harga, fasilitas }
 }
 
 function tulis(filter: FilterKatalog): string {
