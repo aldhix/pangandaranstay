@@ -26,6 +26,22 @@ apps:
       build: "true"
     ci:
       paths: ["apps/api/**"]
+  - id: web
+    path: apps/web
+    type: web
+    stack: { language: typescript, framework: react-vite, styling: tailwindcss }
+    status: active
+    depends_on: [api]
+    commands:
+      install: npm ci
+      test: npm test
+      dev: npm run dev
+      typecheck: npx tsc -b --noEmit
+      build: npm run build
+      lint: npm run lint
+      e2e: npx playwright test
+    ci:
+      paths: ["apps/web/**"]
 board:
   owner: aldhix
   number: 6
