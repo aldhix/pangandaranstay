@@ -1,5 +1,5 @@
 // Data uji = salinan contoh JSON di Kontrak API (docs/plans/2026-12-20-F01-katalog.md).
-import type { OpsiKatalog, Penginapan, ResponKatalog } from './types/api.ts'
+import type { DetailPenginapan, OpsiKatalog, Penginapan, ResponKatalog } from './types/api.ts'
 
 export const pilihanKontrak: OpsiKatalog = {
   categories: [
@@ -57,3 +57,32 @@ export const villaKarang: Penginapan = {
 export function respon(data: Penginapan[], page = 1, lastPage = 1, total = data.length): ResponKatalog {
   return { data, meta: { current_page: page, last_page: lastPage, per_page: 12, total } }
 }
+
+// Salinan contoh JSON Kontrak API F03 (docs/plans/2026-12-20-F03-detail-penginapan.md); "…" diisi nilai contoh.
+export const detailKontrak: DetailPenginapan = {
+  id: 1,
+  slug: 'hotel-surya-pantai',
+  name: 'Hotel Surya Pantai',
+  description: 'Hotel lima menit dari pantai.',
+  address: 'Jl. Kidang Pananjung No. 12',
+  maps_url: 'https://maps.google.com/?q=Hotel+Surya+Pantai',
+  whatsapp_number: '+6281234567890',
+  category: { id: 1, name: 'Hotel' },
+  location: { id: 1, name: 'Pantai Pangandaran' },
+  facilities: [{ key: 'wifi', label: 'Wi-Fi' }],
+  images: ['https://example.test/a.jpg'],
+  room_types: [
+    {
+      id: 1,
+      name: 'Standar',
+      capacity: 2,
+      facilities: [{ key: 'ac', label: 'AC' }],
+      images: [],
+      prices: { weekday: 450000, weekend: 550000, holiday: 700000 },
+    },
+  ],
+  price_from: 450000,
+  updated_at: '2026-12-20T10:00:00+07:00',
+}
+
+export const galatDetailKontrak = { message: 'Penginapan tidak ditemukan.' }
