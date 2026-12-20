@@ -1,23 +1,9 @@
-# Daftar fitur PangandaranStay (sementara, sampai papan GitHub dibuat)
+# Rancangan teknis PangandaranStay
 
 Sumber: `docs/PRD.md` (baca hanya bagian § yang disebut kartu). Urutan = prioritas.
 Fitur `MVP:` memakai data contoh dari seeder. Fitur `Kelola:` dimulai setelah owner ketik `MVP oke`.
 
-| No | Fitur | Estimasi Claude | Kolom |
-|---|---|---|---|
-| F00 | Setup project: Laravel API + React/Vite/Tailwind, MySQL, Sanctum, Playwright, tema (PRD §9) | ±75 mnt | To Do |
-| F01 | MVP: Skema 5 tabel + data contoh + katalog dasar: card, cari nama, filter kategori/kawasan, urut, pagination, hasil kosong (PRD §4.1 Beranda, §6) | ±110 mnt | To Do |
-| F02 | MVP: Filter lanjutan katalog: harga, kapasitas, fasilitas, jenis hari; harga mulai sesuai tipe kamar cocok (PRD §4.1, §5) | ±80 mnt | To Do |
-| F03 | MVP: Detail penginapan: galeri, tipe kamar + 3 tarif, fasilitas, WhatsApp, Google Maps, catatan tarif (PRD §4.1 Detail) | ±90 mnt | To Do |
-| F04 | MVP: SEO halaman detail: URL slug, judul/deskripsi meta terindeks (PRD §8) | ±60 mnt | To Do |
-| F05 | MVP: Daftarkan penginapan: formulir publik + tipe kamar + Turnstile, status pending (PRD §4.1, §7) | ±100 mnt | To Do |
-| F06 | MVP: Foto pengajuan + penyimpanan foto ikut status publikasi (lokal / R2) (PRD §7, §9) | ±90 mnt | To Do |
-| F07 | MVP: Login/logout admin + dashboard jumlah per status (PRD §4.2 Autentikasi) | ±60 mnt | To Do |
-| F08 | MVP: Daftar penginapan admin + tinjau pengajuan: publikasikan, tolak (alasan), tarik ke draft (PRD §4.2, §7) | ±100 mnt | To Do |
-| F09 | MVP: Kontak admin (WhatsApp) + halaman Tentang (PRD §4.1 Kontak) | ±30 mnt | To Do |
-| F10 | Kelola: Kategori dan kawasan (CRUD, tolak hapus bila dipakai) (PRD §4.2) | ±60 mnt | To Do |
-| F11 | Kelola: Tambah/ubah/hapus penginapan + tipe kamar + fasilitas, simpan draft (PRD §4.2, §5, §7) | ±120 mnt | To Do |
-| F12 | Kelola: Foto penginapan dan kamar: upload, preview, urutkan, foto utama, hapus + bersihkan storage (PRD §4.2, §7) | ±90 mnt | To Do |
+Daftar fitur dan urutannya: papan GitHub (`scripts/board.sh daftar`).
 
 Backlog (PRD §11, tidak dibangun di MVP 1): formulir perubahan data, Map View, master fasilitas, statistik/laporan, akun pengelola.
 

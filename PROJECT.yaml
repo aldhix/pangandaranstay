@@ -2,17 +2,17 @@
 # tanpa harus menjelajah codebase (hemat kuota). JANGAN menyimpan secrets di file ini.
 # Contoh lengkap: .kit/templates/PROJECT.example.yaml
 schema_version: 1
-
 project:
-  id: "<isi-id-project>"          # huruf kecil dan tanda hubung, mis. toko-online
+  id: "<isi-id-project>" # huruf kecil dan tanda hubung, mis. toko-online
   name: "<Nama Project>"
-  mode: new                       # new = project baru | adopted = kit dipasang ke codebase existing
-  default_branch: production      # push ke sini = production (rilis)
-  staging_branch: main            # push ke sini = staging (uji online)
-
+  mode: new # new = project baru | adopted = kit dipasang ke codebase existing
+  default_branch: production # push ke sini = production (rilis)
+  staging_branch: main # push ke sini = staging (uji online)
 toolkit:
   kit_version: "1.7.0"
-
 # Wajib per aplikasi: id, path, type (api|web|monolith|worker|library), status, commands.test
 # commands.dev (api/web/monolith): dipakai scripts/dev.sh untuk UAT lokal
 apps: []
+board:
+  owner: aldhix
+  number: 6
