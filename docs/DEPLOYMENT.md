@@ -6,7 +6,8 @@ Satu-satunya catatan deploy per aplikasi (platform + URL). Staging = push branch
 
 | Aplikasi | Platform | URL staging | URL production |
 |---|---|---|---|
-| _(contoh)_ web | Cloudflare Pages | `https://main.<project>.pages.dev` | `https://domainanda.com` |
+| web (`apps/web`) | Cloudflare Pages | _(diisi saat setup staging)_ | _(diisi saat rilis)_ |
+| api (`apps/api`) | Laravel Cloud | _(diisi saat setup staging)_ | _(diisi saat rilis)_ |
 
 ## Alamat dan variabel
 
@@ -16,9 +17,10 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 
 | Variabel | App | Secret? | Diisi di (staging/production) | Staging | Production |
 |---|---|---|---|---|---|
-| _(contoh)_ `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables | `https://staging-api…` | `https://api…` |
-| _(contoh)_ `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | `https://main.<project>.pages.dev` | `https://domainanda.com` |
-| _(contoh)_ `DB_PASSWORD` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
+| `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables | URL API staging | URL API production |
+| `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
+| `APP_KEY` | api | **ya** | Laravel Cloud | _(jangan ditulis)_ | _(jangan ditulis)_ |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | api | **ya** (password) | Laravel Cloud (database terpasang) | _(jangan ditulis)_ | _(jangan ditulis)_ |
 
 Lokal: `.env` di folder app, dibuat owner sekali: `cp .env.example .env` (lalu isi nilainya). Nilai secret tidak pernah ditulis di sini atau di repo.
 
