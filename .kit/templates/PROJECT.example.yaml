@@ -1,0 +1,58 @@
+# CONTOH — project adopsi dengan tiga aplikasi. Perintah diisi dari kondisi nyata project.
+# Field wajib per aplikasi: id, path, type, status, commands.test. Sisanya opsional (catatan untuk Claude). Platform dan URL deploy dicatat di docs/DEPLOYMENT.md.
+schema_version: 1
+project:
+  id: pilot-project
+  name: Project Pilot Owner
+  mode: adopted
+  default_branch: production      # rilis
+  staging_branch: main            # staging
+toolkit:
+  kit_version: "1.7.0"
+board:                             # papan fitur GitHub Projects, diisi otomatis oleh scripts/board.sh buat
+  owner: akun-github
+  number: 3
+apps:
+  - id: core-api
+    path: backend/laravel-api        # path existing, tidak dipindah
+    type: api
+    stack: { language: php, framework: laravel }
+    status: active
+    depends_on: [mysql]
+    commands:
+      install: composer install
+      test: php artisan test
+      dev: php artisan serve         # dipakai scripts/dev.sh (UAT lokal)
+      build: "true"                  # tidak ada langkah build terpisah
+    ci:
+      paths: ["backend/laravel-api/**"]
+  - id: edge-api
+    path: backend/hono-api
+    type: api
+    stack: { language: typescript, framework: hono }
+    status: active
+    depends_on: [firestore]
+    commands:
+      install: npm ci
+      test: npm test
+      dev: npm run dev
+      typecheck: npx tsc --noEmit   # TypeScript: dipakai scripts/check.sh
+      build: npm run build
+    ci:
+      paths: ["backend/hono-api/**"]
+  - id: web
+    path: frontend/web
+    type: web
+    stack: { language: typescript, framework: react-vite, styling: tailwindcss }
+    status: active
+    depends_on: [core-api, edge-api]
+    commands:
+      install: npm ci
+      test: npm test
+      dev: npm run dev
+      typecheck: npx tsc --noEmit
+      build: npm run build
+      lint: npm run lint
+      e2e: npx playwright test      # test UI (Playwright, mock Kontrak API); scripts/check.sh ikut menjalankan
+    ci:
+      paths: ["frontend/web/**"]

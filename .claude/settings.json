@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git commit --no-verify *)",
+      "Bash(git commit -n *)",
+      "Bash(git config core.hooksPath *)",
+      "Bash(gcloud run deploy *)",
+      "Bash(gcloud app deploy *)",
+      "Bash(gcloud builds submit *)",
+      "Bash(wrangler deploy *)",
+      "Bash(wrangler pages deploy *)",
+      "Bash(npx wrangler deploy *)",
+      "Bash(npx wrangler pages deploy *)",
+      "Bash(firebase deploy *)",
+      "Bash(npx firebase deploy *)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.staging)",
+      "Read(.env.production)",
+      "Read(.env.prod)",
+      "Read(.env.backup)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Edit(.env.*.local)",
+      "Edit(.env.staging)",
+      "Edit(.env.production)",
+      "Edit(.env.prod)",
+      "Edit(.env.backup)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

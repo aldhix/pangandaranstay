@@ -1,0 +1,23 @@
+# Secrets & konfigurasi lokal
+.env
+.env.*
+!.env.example
+*.local.*
+.claude/settings.local.json
+
+# Dependency & hasil build
+node_modules/
+vendor/
+dist/
+build/
+coverage/
+
+# Lain-lain
+.DS_Store
+tmp/
+*.log
+
+# Hasil test UI (Playwright)
+test-results/
+playwright-report/
+e2e-screenshots/

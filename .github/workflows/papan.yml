@@ -1,0 +1,23 @@
+# Lean Vibe Kit: pindahkan kartu papan fitur (GitHub Projects) otomatis, tanpa kuota Claude.
+#   push main (staging)       → kartu fitur yang baru di-merge pindah ke Staging
+#   push production (rilis)   → kartu pindah ke Done
+# Butuh secret repo PROJECT_TOKEN (token classic, centang `project` + `repo`); token bawaan Actions
+# tidak bisa membuka papan milik akun pribadi. Belum diisi → hanya peringatan, push tetap sukses.
+# Sumber: https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions
+name: papan-fitur
+on:
+  push:
+    branches: [main, production]
+permissions:
+  contents: read
+jobs:
+  papan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pindahkan kartu
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: bash scripts/board.sh sinkron "${{ github.event.before }}" "${{ github.sha }}"

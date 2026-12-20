@@ -1,0 +1,93 @@
+/* Tema bawaan Lean Vibe Kit (v1.4.14) — Tailwind CSS v4.
+   Salin ke apps/web/src/index.css (Laravel: resources/css/app.css) saat F00.
+   Aturan pakainya: docs/kit/DESAIN.md bagian "Tampilan modern".
+   Ganti warna aksen sesuai docs/KEPUTUSAN.md (bawaan: indigo). Warna lain jangan ditulis di kode. */
+@import "tailwindcss";
+
+/* Kelas `dark` di <html> = tema gelap (dipasang tema.example.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Nilai warna per tema. Hanya file ini yang menulis kode warna. */
+:root {
+  --bg: #f8fafc;        /* latar halaman */
+  --surface: #ffffff;   /* kartu, panel, isian */
+  --surface-2: #f1f5f9; /* arah kursor, baris dipilih, skeleton */
+  --line: #e2e8f0;      /* garis pemisah, tepi isian */
+  --fg: #0f172a;        /* teks utama */
+  --muted: #64748b;     /* teks keterangan (kontras ≥ 4,5:1) */
+  --accent: #4f46e5;    /* aksen: tombol utama, tautan, menu aktif, fokus */
+  --accent-fg: #ffffff; /* teks di atas aksen */
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1f2937;
+  --line: #273244;
+  --fg: #e5e7eb;
+  --muted: #9ca3af;
+  --accent: #818cf8;
+  --accent-fg: #0b1120;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  color-scheme: dark;
+}
+
+/* Nama token untuk kelas Tailwind: bg-bg, bg-surface, bg-surface-2, border-line,
+   text-fg, text-muted, bg-accent, text-accent-fg, text-success, text-warning, text-danger. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-fg font-sans text-sm antialiased;
+  }
+  * {
+    @apply border-line;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Layar sentuh (HP/tablet): area sentuh minimal 44px tanpa membesarkan tampilan.
+   Pakai: <button className="sentuh size-8 ...">. */
+@utility sentuh {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/* Hormati pengaturan "kurangi gerak" di perangkat. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

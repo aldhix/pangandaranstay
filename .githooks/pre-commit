@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Secret scan pada perubahan yang di-stage.
+# Memakai gitleaks bila terpasang; jika tidak, fallback pencarian pola sederhana (grep).
+# Env: KIT_FORCE_GREP_SCAN=1 memaksa mode fallback (dipakai test).
+# Baris yang memuat penanda "kit-allow-secret" dilewati oleh mode fallback (hanya untuk contoh/test yang disengaja).
+set -uo pipefail
+
+block() {
+  {
+    echo "✖ Commit ditolak: terdeteksi kemungkinan secret pada perubahan yang di-stage."
+    echo "  Hapus secret dari file (simpan di .env yang di-.gitignore atau secret manager), lalu commit ulang."
+    echo "  AI dilarang memakai --no-verify untuk melewati pemeriksaan ini."
+  } >&2
+  exit 1
+}
+
+if [ "${KIT_FORCE_GREP_SCAN:-}" != "1" ] && command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help 2>/dev/null | grep -q -- '--staged'; then
+    gitleaks git --staged --redact --no-banner --log-level warn -v >&2 || block
+  else
+    gitleaks protect --staged --redact --log-level warn -v >&2 || block   # gitleaks versi lama
+  fi
+  exit 0
+fi
+
+if [ "${KIT_FORCE_GREP_SCAN:-}" != "1" ]; then
+  echo "PERINGATAN: gitleaks belum terpasang; memakai pemeriksaan pola sederhana. Lihat docs/kit/KIT-GUIDE.md." >&2
+fi
+
+patterns='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|"private_key":[[:space:]]*"-----BEGIN'
+
+hits="$(git diff --cached -U0 --no-color --diff-filter=ACMR \
+  | grep -E '^\+' | grep -vE '^\+\+\+ ' | grep -v 'kit-allow-secret' \
+  | grep -En -- "$patterns" || true)"
+if [ -n "$hits" ]; then
+  printf '%s\n' "$hits" | sed -E 's/(.{0,60}).*/  \1…/' >&2
+  block
+fi
+exit 0

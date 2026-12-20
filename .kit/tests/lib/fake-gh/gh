@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# gh tiruan untuk test papan (tanpa internet). Status papan di $GH_MOCK/items.tsv:
+#   id<TAB>judul<TAB>kolom<TAB>estimasi<TAB>branch   (urutan baris = posisi di papan)
+# $GH_MOCK/fail ada → semua perintah gagal (simulasi offline). Semua panggilan dicatat di $GH_MOCK/log.
+S="${GH_MOCK:?GH_MOCK belum diisi}"; touch "$S/items.tsv"
+printf '%s\n' "$*" >> "$S/log"
+[ -f "$S/fail" ] && { echo "error connecting to api.github.com" >&2; exit 1; }
+arg() { local k="$1"; shift; while [ $# -gt 0 ]; do [ "$1" = "$k" ] && { printf '%s' "$2"; return; }; shift; done; }
+case "$1 $2" in
+  "api user") echo pemilik ;;
+  "api graphql") echo '{}' ;;
+  "project create") echo 7 ;;
+  "project view") case "$*" in *".url"*) echo "https://github.com/users/pemilik/p/7" ;; *) echo PROJ1 ;; esac ;;
+  "project link"|"project field-create") : ;;
+  "project field-list")
+    printf 'field\tF_status\tStatus\n'
+    for o in Backlog "To Do" Progress Review Staging Done; do printf 'option\tO_%s\t%s\n' "${o// /_}" "$o"; done
+    printf 'field\tF_est\tEstimasi\nfield\tF_branch\tBranch\n' ;;
+  "project item-list") cat "$S/items.tsv" ;;
+  "project item-create")
+    id="I$(( $(wc -l < "$S/items.tsv") + 1 ))"
+    printf '%s\t%s\t\t\t\n' "$id" "$(arg --title "$@")" >> "$S/items.tsv"; echo "$id" ;;
+  "project item-edit")
+    id="$(arg --id "$@")"; f="$(arg --field-id "$@")"; o="$(arg --single-select-option-id "$@")"; t="$(arg --text "$@")"
+    case "$f" in F_status) col=3; v="${o#O_}"; v="${v//_/ }" ;; F_est) col=4; v="$t" ;; F_branch) col=5; v="$t" ;; *) exit 1 ;; esac
+    awk -F'\t' -v OFS='\t' -v id="$id" -v c="$col" -v v="$v" '$1 == id { $c = v } { print }' "$S/items.tsv" > "$S/t" && mv "$S/t" "$S/items.tsv" ;;
+  *) echo "gh tiruan: perintah tidak dikenal: $*" >&2; exit 1 ;;
+esac
