@@ -34,7 +34,7 @@ function bacaDraf(): { langkah: number; data: DrafPengajuan } {
 function Kepala() {
   return (
     <header className="bg-surface">
-      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2 text-base font-semibold">
           <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
           <span>
@@ -202,7 +202,7 @@ export default function Daftar() {
   return (
     <div className="min-h-dvh">
       <Kepala />
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="mb-4 text-lg font-semibold">Daftarkan penginapan</h1>
         {opsiGagal ? (
           <div role="alert" className="space-y-3 rounded-lg border p-4">
