@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ambilKatalog, ambilOpsiFilter, hitungKatalog } from '../api/katalog.ts'
 import { KartuPenginapan } from '../components/KartuPenginapan.tsx'
 import { PanelFilter, hitungFilterAktif } from '../components/PanelFilter.tsx'
+import { TombolDaftar } from '../components/TombolDaftar.tsx'
 import { Pilih } from '../components/Pilih.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { SkeletonKartu } from '../components/Skeleton.tsx'
@@ -155,7 +156,10 @@ export default function Beranda() {
               className="h-10 w-full rounded-full border bg-surface-2 pl-10 pr-4 text-sm transition-colors duration-150 ease-out placeholder:text-muted hover:border-accent focus:bg-surface focus-visible:outline-accent"
             />
           </div>
-          <PilihTema className="justify-self-end" />
+          <div className="flex items-center justify-self-end gap-2">
+            <TombolDaftar />
+            <PilihTema />
+          </div>
         </div>
       </header>
 

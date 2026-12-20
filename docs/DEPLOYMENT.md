@@ -18,9 +18,14 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 | Variabel | App | Secret? | Diisi di (staging/production) | Staging | Production |
 |---|---|---|---|---|---|
 | `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables (dipakai saat build **dan** runtime Pages Function `functions/`) | URL API staging | URL API production |
+| `VITE_TURNSTILE_SITE_KEY` | web | tidak (publik) | Cloudflare Pages → Variables (saat build) | site key Turnstile staging (uji: `1x00000000000000000000AA`) | site key Turnstile production |
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
+| `TURNSTILE_SECRET_KEY` | api | **ya** | Laravel Cloud → Environment variables | kunci uji `1x0000000000000000000000000000000AA` (selalu lolos) atau secret widget staging | secret widget production (dashboard Cloudflare) |
+| `SUBMISSIONS_DISK` | api | tidak | Laravel Cloud → Environment variables | nama disk bucket privat (lihat langkah F05) | nama disk bucket privat |
 | `APP_KEY` | api | **ya** | Laravel Cloud | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | api | **ya** (password) | Laravel Cloud (database terpasang) | _(jangan ditulis)_ | _(jangan ditulis)_ |
+
+Sumber Turnstile (widget eksplisit + kunci uji): https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/ dan https://developers.cloudflare.com/turnstile/troubleshooting/testing/ . Kunci uji web `1x00000000000000000000AA` (selalu lulus) harus dipasangkan dengan secret uji api `1x0000000000000000000000000000000AA`.
 
 Lokal: `.env` di folder app, dibuat owner sekali: `cp .env.example .env` (lalu isi nilainya). Nilai secret tidak pernah ditulis di sini atau di repo.
 
@@ -36,4 +41,15 @@ Sumber: https://developers.cloudflare.com/pages/functions/get-started/ · https:
 2. `curl -s https://<domain-web>/sitemap.xml | head` → daftar `<url>` beranda + detail.
 3. Opsional: tempel link detail di WhatsApp → preview berisi nama + foto.
 
+### Turnstile (F05): verifikasi anti-spam form daftar
+API memverifikasi token ke `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` (form: `secret`, `response`, `remoteip`; jawaban JSON `success`). Tanpa secret, semua pengajuan ditolak. Kunci uji (bukan untuk production): secret `1x0000000000000000000000000000000AA` selalu lolos, `2x0000000000000000000000000000000AA` selalu gagal; sitekey uji `1x00000000000000000000AA`.
+Sumber: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ · https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+
 Setup staging: lihat `docs/kit/STAGING.md`.
+
+### Foto pengajuan (F05): sebelum staging dipakai sungguhan
+Disk lokal Laravel Cloud tidak permanen (hilang saat deploy, beda tiap replika). Sumber: https://laravel.com/cloud/docs/environments.md · https://laravel.com/cloud/docs/resources/object-storage.md
+1. Laravel Cloud → environment → kanvas infrastruktur → **Add bucket** → tipe *Laravel Object Storage*, visibilitas **private**, isi *disk name* (mis. `submissions`) → redeploy.
+2. Isi `SUBMISSIONS_DISK` = disk name tadi. Paket `league/flysystem-aws-s3-v3` perlu dipasang di `apps/api` (minta Claude).
+3. Batas upload PHP (`upload_max_filesize` ≥ 5M, `post_max_size` ≥ ±100M, `max_file_uploads` ≥ 18; foto sudah diperkecil di browser ±300 KB) tidak tercantum di dokumentasi Laravel Cloud → tanyakan support (https://laravel.com/cloud/docs/support.md), lalu uji 1 pengajuan dengan 18 foto asli di staging.
+4. IP asli pengguna (throttle 5/menit + Turnstile) tidak tercantum di dokumentasi (https://laravel.com/cloud/docs/network.md) → di staging kirim 6 pengajuan dari 2 HP berbeda; bila HP kedua ikut kena 429, minta Claude mengatur trusted proxies.
