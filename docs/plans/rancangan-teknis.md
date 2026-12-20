@@ -17,7 +17,7 @@ Backlog (PRD §11, tidak dibangun di MVP 1): formulir perubahan data, Map View, 
 - SEO: dipilih di F04 (usulan: Cloudflare Pages Function menyisipkan meta judul/deskripsi dari API untuk `/penginapan/:slug`).
 - Spam: Turnstile + rate limit endpoint pengajuan + batas jumlah/ukuran foto.
 
-## Asumsi (owner boleh ubah)
+## Asumsi (disetujui owner 2026-12-20)
 - Maks. foto: 10 per penginapan, 5 per tipe kamar; 5 MB/foto; JPG/PNG/WebP.
 - WhatsApp disimpan format `62xxxxxxxxxx` (input `08…`/`+62…` dinormalkan).
 - Seeder awal: kategori Hotel, Villa, Homestay, Resort, Guest House; kawasan Pantai Pangandaran, Batu Karas, Madasari, Batu Hiu, Karapyak, Green Canyon.
