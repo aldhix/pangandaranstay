@@ -3,8 +3,8 @@
 # Contoh lengkap: .kit/templates/PROJECT.example.yaml
 schema_version: 1
 project:
-  id: "<isi-id-project>" # huruf kecil dan tanda hubung, mis. toko-online
-  name: "<Nama Project>"
+  id: pangandaranstay
+  name: PangandaranStay
   mode: new # new = project baru | adopted = kit dipasang ke codebase existing
   default_branch: production # push ke sini = production (rilis)
   staging_branch: main # push ke sini = staging (uji online)
@@ -12,7 +12,20 @@ toolkit:
   kit_version: "1.7.0"
 # Wajib per aplikasi: id, path, type (api|web|monolith|worker|library), status, commands.test
 # commands.dev (api/web/monolith): dipakai scripts/dev.sh untuk UAT lokal
-apps: []
+apps:
+  - id: api
+    path: apps/api
+    type: api
+    stack: { language: php, framework: laravel }
+    status: active
+    depends_on: [mysql]
+    commands:
+      install: composer install
+      test: php artisan test
+      dev: php artisan serve --port=8000
+      build: "true"
+    ci:
+      paths: ["apps/api/**"]
 board:
   owner: aldhix
   number: 6
