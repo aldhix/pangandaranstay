@@ -8,6 +8,7 @@ import { KartuKamar } from '../components/KartuKamar.tsx'
 import { DaftarFasilitas } from '../components/LabelFasilitas.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { Skeleton } from '../components/Skeleton.tsx'
+import { TombolDaftar } from '../components/TombolDaftar.tsx'
 import { adaKontak, TombolKontak } from '../components/TombolKontak.tsx'
 import { metaDetail } from '../seo.ts'
 import type { DetailPenginapan, OpsiItem } from '../types/api.ts'
@@ -24,7 +25,10 @@ function Kepala() {
             Pangandaran<span className="text-accent">Stay</span>
           </span>
         </Link>
-        <PilihTema />
+        <div className="flex items-center gap-2">
+          <TombolDaftar />
+          <PilihTema />
+        </div>
       </div>
     </header>
   )

@@ -79,3 +79,30 @@ export type DetailPenginapan = {
   price_from: number
   updated_at: string
 }
+
+/** F05 (4a): isian wizard Daftarkan penginapan. Bentuk final mengikuti Kontrak API di 4c. */
+export type KamarDraf = {
+  uid: string
+  nama: string
+  kapasitas: string
+  weekday: string
+  weekend: string
+  holiday: string
+  fasilitas: string[]
+}
+export type DrafPengajuan = {
+  namaPj: string
+  whatsapp: string
+  nama: string
+  kategori: string
+  kawasan: string
+  deskripsi: string
+  alamat: string
+  mapsUrl: string
+  fasilitas: string[]
+  kamar: KamarDraf[]
+  setuju: boolean
+}
+export type FotoPilihan = { uid: string; file: File; url: string }
+export type FotoPengajuan = { penginapan: FotoPilihan[]; kamar: Record<string, FotoPilihan[]> }
+export type HasilPengajuan = { id: number }
