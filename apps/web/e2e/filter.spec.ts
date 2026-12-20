@@ -64,7 +64,8 @@ test('panel: Weekend + 1 fasilitas -> Tampilkan -> URL, label "Weekend", tombol 
   await page.getByRole('button', { name: 'Filter', exact: true }).click()
   const dlg = page.getByRole('dialog', { name: 'Filter' })
   await expect(dlg).toBeVisible()
-  await dlg.getByRole('radio', { name: 'Weekend' }).check({ force: true })
+  await dlg.locator('label', { hasText: 'Weekend' }).click() // label terlihat: Playwright menunggu panel selesai bergeser
+  await expect(dlg.getByRole('radio', { name: 'Weekend' })).toBeChecked()
   await dlg.getByRole('button', { name: 'Wi-Fi' }).click()
   if (info.project.name === 'hp') await page.screenshot({ path: 'e2e-screenshots/filter-hp.jpg', type: 'jpeg', quality: 60 })
   await dlg.getByRole('button', { name: /^Tampilkan \d+ penginapan$/ }).click()
