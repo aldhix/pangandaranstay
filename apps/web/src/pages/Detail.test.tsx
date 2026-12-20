@@ -58,6 +58,22 @@ describe('Detail', () => {
     expect(screen.getByText(/Tarif bersifat informatif/)).toBeInTheDocument()
   })
 
+  it('judul tab + meta description ikut penginapan, kembali semula saat halaman ditutup', async () => {
+    document.title = 'PangandaranStay'
+    const meta = document.createElement('meta')
+    meta.name = 'description'
+    meta.content = 'Default'
+    document.head.append(meta)
+    const { unmount } = tampil('/penginapan/hotel-surya-pantai')
+    await screen.findByRole('heading', { name: 'Hotel Surya Pantai', level: 1 })
+    expect(document.title).toBe('Hotel Surya Pantai · PangandaranStay')
+    expect(meta.content).toMatch(/^Hotel di Pantai Pangandaran · mulai Rp/)
+    unmount()
+    expect(document.title).toBe('PangandaranStay')
+    expect(meta.content).toBe('Default')
+    meta.remove()
+  })
+
   it('memanggil GET /accommodations/{slug} tanpa parameter lain', async () => {
     tampil('/penginapan/hotel-surya-pantai')
     await screen.findByRole('heading', { name: 'Hotel Surya Pantai', level: 1 })
