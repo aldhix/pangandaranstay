@@ -133,7 +133,7 @@ export default function Beranda() {
         </div>
       </header>
 
-      <div className="sticky top-0 z-10 border-b bg-surface/90 shadow-sm backdrop-blur">
+      <div className="sticky top-0 z-10 border-b bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
           <div className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori">
             <Chip aktif={filter.kategori === ''} onClick={() => setFilter({ kategori: '' })}>
