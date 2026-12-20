@@ -57,4 +57,15 @@ class CatalogController extends Controller
 
         return response()->json(['data' => (new AccommodationDetailResource($accommodation))->resolve()]);
     }
+
+    public function sitemap(): JsonResponse
+    {
+        $items = Accommodation::query()
+            ->where('status', Accommodation::STATUS_PUBLISHED)
+            ->orderBy('id')
+            ->get(['slug', 'updated_at'])
+            ->map(fn (Accommodation $a) => ['slug' => $a->slug, 'updated_at' => $a->updated_at?->toJSON()]);
+
+        return response()->json(['data' => $items]);
+    }
 }
