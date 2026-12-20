@@ -9,7 +9,7 @@ export type Penginapan = {
   name: string
   category: Pilihan
   location: Pilihan
-  image: string
+  image: string | null
   price_from: number
   updated_at: string
 }

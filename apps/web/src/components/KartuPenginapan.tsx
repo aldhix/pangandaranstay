@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react'
+import { ImageOff, MapPin } from 'lucide-react'
 import type { Penginapan } from '../types/api.ts'
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
@@ -7,12 +7,18 @@ export function KartuPenginapan({ item }: { item: Penginapan }) {
   return (
     <article className="group overflow-hidden rounded-xl border bg-surface shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
       <div className="relative overflow-hidden bg-surface-2">
-        <img
-          src={item.image}
-          alt={item.name}
-          loading="lazy"
-          className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-        />
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+        ) : (
+          <div data-testid="gambar-kosong" className="flex aspect-[4/3] w-full items-center justify-center bg-surface-2 text-muted">
+            <ImageOff className="size-8" aria-hidden="true" />
+          </div>
+        )}
         <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium backdrop-blur">
           {item.category.name}
         </span>
