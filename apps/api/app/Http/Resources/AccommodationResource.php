@@ -3,9 +3,9 @@
 namespace App\Http\Resources;
 
 use App\Models\Accommodation;
+use App\Support\ImageUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /** @mixin Accommodation */
 class AccommodationResource extends JsonResource
@@ -27,11 +27,6 @@ class AccommodationResource extends JsonResource
 
     private function imageUrl(): ?string
     {
-        $first = $this->images[0] ?? null;
-        if (! is_string($first) || $first === '') {
-            return null;
-        }
-
-        return preg_match('#^https?://#i', $first) ? $first : Storage::disk('public')->url($first);
+        return ImageUrl::resolve($this->images[0] ?? null);
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ListAccommodationsRequest;
+use App\Http\Resources\AccommodationDetailResource;
 use App\Http\Resources\AccommodationResource;
+use App\Models\Accommodation;
 use App\Models\Category;
 use App\Models\Location;
 use App\Queries\AccommodationCatalogQuery;
@@ -35,5 +37,24 @@ class CatalogController extends Controller
                 'total' => $page->total(),
             ],
         ]);
+    }
+
+    public function show(string $slug): JsonResponse
+    {
+        $accommodation = Accommodation::query()
+            ->where('status', Accommodation::STATUS_PUBLISHED)
+            ->where('slug', $slug)
+            ->with([
+                'category:id,name',
+                'location:id,name',
+                'roomTypes' => fn ($q) => $q->orderBy('price_weekday')->orderBy('id'),
+            ])
+            ->first();
+
+        if (! $accommodation) {
+            return response()->json(['message' => 'Penginapan tidak ditemukan.'], 404);
+        }
+
+        return response()->json(['data' => (new AccommodationDetailResource($accommodation))->resolve()]);
     }
 }
