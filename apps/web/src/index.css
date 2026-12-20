@@ -2,6 +2,7 @@
    Aturan pakainya: docs/kit/DESAIN.md bagian "Tampilan modern".
    Aksen biru (dari logo) sesuai docs/KEPUTUSAN.md. Warna lain jangan ditulis di kode. */
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 
 /* Kelas `dark` di <html> = tema gelap (dipasang src/tema.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -50,7 +51,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 @layer base {

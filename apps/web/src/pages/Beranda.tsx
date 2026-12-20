@@ -2,6 +2,7 @@ import { Loader2, Search, SearchX, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ambilKatalog, ambilPilihan } from '../api/katalog.ts'
 import { KartuPenginapan } from '../components/KartuPenginapan.tsx'
+import { Pilih } from '../components/Pilih.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { SkeletonKartu } from '../components/Skeleton.tsx'
 import { useFilterUrl } from '../hooks/useFilterUrl.ts'
@@ -16,8 +17,6 @@ const urutan: { nilai: Urutan; label: string }[] = [
   { nilai: 'harga_desc', label: 'Termahal' },
 ]
 
-const isian =
-  'h-9 rounded-full border bg-surface px-4 text-sm transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-accent'
 
 function Chip({ aktif, onClick, children }: { aktif: boolean; onClick: () => void; children: string }) {
   return (
@@ -111,8 +110,8 @@ export default function Beranda() {
 
   return (
     <div className="min-h-dvh">
-      <header className="bg-surface">
-        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 md:grid-cols-[1fr_minmax(0,28rem)_1fr]">
+      <header className="border-b bg-surface">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 md:h-16 md:py-0 md:grid-cols-[1fr_minmax(0,28rem)_1fr]">
           <span className="flex items-center gap-2 text-base font-semibold">
             <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
             <span>
@@ -127,7 +126,7 @@ export default function Beranda() {
               onChange={(e) => setTeks(e.target.value)}
               placeholder="Cari nama hotel, villa, homestay…"
               aria-label="Cari nama penginapan"
-              className="h-11 w-full rounded-full border bg-surface pl-10 pr-4 text-sm transition-colors duration-150 ease-out placeholder:text-muted hover:border-accent focus-visible:outline-accent"
+              className="h-10 w-full rounded-full border bg-surface-2 pl-10 pr-4 text-sm transition-colors duration-150 ease-out placeholder:text-muted hover:border-accent focus:bg-surface focus-visible:outline-accent"
             />
           </div>
           <PilihTema className="justify-self-end" />
@@ -147,45 +146,35 @@ export default function Beranda() {
             ))}
           </div>
           <div className="flex gap-2">
-            <select
-              aria-label="Kawasan"
-              value={filter.kawasan}
-              onChange={(e) => setFilter({ kawasan: e.target.value })}
-              className={`${isian} min-w-0 flex-1 sm:w-48 sm:flex-none`}
-            >
+            <Pilih label="Kawasan" value={filter.kawasan} onChange={(v) => setFilter({ kawasan: v })} className="min-w-0 flex-1 sm:w-48 sm:flex-none">
               <option value="">Semua kawasan</option>
               {pilihan.locations.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
                 </option>
               ))}
-            </select>
-            <select
-              aria-label="Urutkan"
-              value={filter.urut}
-              onChange={(e) => setFilter({ urut: e.target.value as Urutan })}
-              className={`${isian} min-w-0 flex-1 sm:w-36 sm:flex-none`}
-            >
+            </Pilih>
+            <Pilih label="Urutkan" value={filter.urut} onChange={(v) => setFilter({ urut: v as Urutan })} className="min-w-0 flex-1 sm:w-36 sm:flex-none">
               {urutan.map((u) => (
                 <option key={u.nilai} value={u.nilai}>
                   {u.label}
                 </option>
               ))}
-            </select>
+            </Pilih>
           </div>
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-10 pt-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h1 className="text-lg font-semibold sm:text-xl">Temukan penginapan terbaik untuk liburanmu.</h1>
-          <p className="h-4 text-xs text-muted" role="status">
+      <main className="mx-auto max-w-6xl px-4 pb-12 pt-8">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Temukan penginapan terbaik untuk liburanmu.</h1>
+          <p className="mt-1 h-4 text-xs text-muted" role="status">
             {status === 'ok' && meta ? `${meta.total} penginapan` : ''}
           </p>
         </div>
 
         {status === 'memuat' && (
-          <div className="mt-3 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Memuat daftar">
+          <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Memuat daftar">
             {Array.from({ length: 8 }, (_, i) => (
               <SkeletonKartu key={i} />
             ))}
@@ -214,7 +203,7 @@ export default function Beranda() {
 
         {status === 'ok' && items.length > 0 && (
           <>
-            <ul className="mt-3 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((p) => (
                 <li key={p.id}>
                   <KartuPenginapan item={p} />

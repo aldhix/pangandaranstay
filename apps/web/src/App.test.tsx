@@ -20,7 +20,8 @@ describe('Beranda', () => {
 
   it('tombol Gelap memasang tema gelap dan diingat', async () => {
     render(<App />)
-    await userEvent.click(screen.getByRole('button', { name: 'Tema gelap' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ganti tema' }))
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Gelap' }))
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(localStorage.getItem('tema')).toBe('gelap')
   })

@@ -4,12 +4,12 @@ export function Skeleton({ className = '' }: { className?: string }) {
 
 export function SkeletonKartu() {
   return (
-    <div className="overflow-hidden rounded-xl border bg-surface" data-testid="skeleton-kartu">
-      <Skeleton className="aspect-[4/3] rounded-none" />
-      <div className="space-y-2 p-4">
+    <div data-testid="skeleton-kartu">
+      <Skeleton className="aspect-[4/3] rounded-xl" />
+      <div className="mt-3 space-y-2 px-0.5">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="mt-3 h-5 w-2/5" />
+        <Skeleton className="h-4 w-2/5" />
       </div>
     </div>
   )
