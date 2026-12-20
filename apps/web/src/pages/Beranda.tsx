@@ -110,7 +110,7 @@ export default function Beranda() {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b bg-surface">
+      <header className="bg-surface">
         <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 md:h-16 md:py-0 md:grid-cols-[1fr_minmax(0,28rem)_1fr]">
           <span className="flex items-center gap-2 text-base font-semibold">
             <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
@@ -165,7 +165,7 @@ export default function Beranda() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-8">
+      <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Temukan penginapan terbaik untuk liburanmu.</h1>
           <p className="mt-1 h-4 text-xs text-muted" role="status">

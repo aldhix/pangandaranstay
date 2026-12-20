@@ -5,8 +5,8 @@ const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'ID
 
 export function KartuPenginapan({ item }: { item: Penginapan }) {
   return (
-    <article className="group">
-      <div className="relative overflow-hidden rounded-xl bg-surface-2">
+    <article className="group overflow-hidden rounded-xl border bg-surface shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
+      <div className="relative overflow-hidden bg-surface-2">
         <img
           src={item.image}
           alt={item.name}
@@ -17,7 +17,7 @@ export function KartuPenginapan({ item }: { item: Penginapan }) {
           {item.category.name}
         </span>
       </div>
-      <div className="mt-3 px-0.5">
+      <div className="p-4">
         <h3 className="truncate text-base font-semibold tracking-tight">{item.name}</h3>
         <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
           <MapPin className="size-3.5 shrink-0" />

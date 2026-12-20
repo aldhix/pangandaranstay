@@ -4,3 +4,4 @@
 - Pengguna utama: wisatawan di HP → halaman publik mobile-first; dashboard admin cukup nyaman di desktop.
 - Test API memakai SQLite in-memory; query khusus MySQL dicek saat UAT lokal di MySQL.
 - Versi: Laravel 13, React 19, Vite 8, Tailwind v4 (terpasang di F00).
+- Tampilan publik (pilihan owner, menang atas DESAIN.md): latar putih, tanpa garis antara navbar dan bar filter, card berbingkai + bayangan halus.
