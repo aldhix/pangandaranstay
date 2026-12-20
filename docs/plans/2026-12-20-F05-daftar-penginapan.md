@@ -2,7 +2,7 @@
 
 Estimasi: Claude ±100 menit · Anda ±20 menit · kuota berat · jalur fitur
 Pengerjaan: subagen (fitur besar, web + api): frontend 4a, lalu backend + frontend paralel 4c · PRD: §3 Pemilik, §4.1 Daftarkan, §5, §7
-UI disetujui: -
+UI disetujui: dafae53
 
 ## Layar
 - `/daftar` (tombol "Daftarkan penginapan" di navbar): wizard "Langkah X dari 6" + garis progres, Kembali/Lanjut, validasi per langkah, isian teks disimpan di browser (`localStorage`, foto tidak). 1 Kontak (nama penanggung jawab, WhatsApp) · 2 Penginapan (nama, kategori, kawasan, deskripsi) · 3 Lokasi (alamat, link Google Maps) · 4 Fasilitas (chip, opsional) + foto penginapan 1–8 (pratinjau, hapus, urutan pertama = utama) · 5 Tipe kamar 1–5 (nama, kapasitas, 3 tarif; fasilitas kamar + foto 0–3 di "Lainnya") · 6 Periksa: ringkasan + centang persetujuan + Turnstile + Kirim → layar sukses "Pengajuan terkirim, admin akan menghubungi lewat WhatsApp" + Kembali ke katalog.
@@ -32,4 +32,22 @@ UI disetujui: -
 3. backend (4c): `POST /api/submissions` (multipart) — FormRequest, verifikasi Turnstile lewat `config()`, simpan foto di disk privat, transaksi + Feature test.
 4. frontend (4c, paralel): sambung API + widget Turnstile (`config.ts`), hapus data tiruan, test + `e2e/daftar.spec.ts`.
 
-## Kontrak API (ditulis setelah UI disetujui)
+## Kontrak API
+`POST /api/submissions` · publik, `multipart/form-data`, throttle 5/menit per IP · nilai pilihan dari `GET /api/catalog/options`
+| Field | Aturan |
+|---|---|
+| `contact_name` | wajib, 2–100 |
+| `whatsapp_number` | wajib, `08…`/`628…`/`+628…` (spasi/strip boleh) → disimpan `628…` |
+| `name` · `description` · `address` | wajib, 3–150 · 20–1000 · 5–300 |
+| `category_id` · `location_id` | wajib, id yang ada |
+| `maps_url` | wajib, https host `google.*`/`goo.gl`/`maps.app.goo.gl` |
+| `facilities[]` | opsional, key fasilitas penginapan |
+| `images[]` | wajib 1–8, jpg/png/webp ≤ 5 MB; urutan = urutan foto |
+| `room_types[i][name\|capacity\|price_weekday\|price_weekend\|price_holiday]` | wajib, 1–5 tipe; nama 2–100, kapasitas int 1–20, tarif int ≥ 10000 |
+| `room_types[i][facilities][]` · `room_types[i][images][]` | opsional; key fasilitas kamar · 0–3 foto, aturan sama |
+| `consent` | wajib `1` · `turnstile_token` wajib, diverifikasi ke Cloudflare |
+Field lain (mis. `status`) diabaikan; tersimpan `pending`, slug unik, foto di disk privat.
+201: `{ "data": { "id": 12 } }`
+422: `{ "message": "Nomor WhatsApp tidak valid.", "errors": { "whatsapp_number": ["Nomor WhatsApp tidak valid."] } }`
+422 Turnstile: `{ "message": "Verifikasi anti-spam gagal, coba lagi.", "errors": { "turnstile_token": ["Verifikasi anti-spam gagal, coba lagi."] } }`
+429: `{ "message": "Terlalu banyak percobaan. Coba lagi sebentar." }`
