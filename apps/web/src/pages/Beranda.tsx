@@ -93,7 +93,10 @@ export default function Beranda() {
     setGalatLagi(false)
     ambilKatalog(filter, meta.current_page + 1, ctrl.signal)
       .then((r) => {
-        setItems((lama) => [...lama, ...r.data])
+        setItems((lama) => {
+          const ada = new Set(lama.map((p) => p.id))
+          return [...lama, ...r.data.filter((p) => !ada.has(p.id))]
+        })
         setMeta(r.meta)
         setMuatLagi(false)
       })
@@ -126,6 +129,7 @@ export default function Beranda() {
               onChange={(e) => setTeks(e.target.value)}
               placeholder="Cari nama hotel, villa, homestay…"
               aria-label="Cari nama penginapan"
+              maxLength={100}
               className="h-10 w-full rounded-full border bg-surface-2 pl-10 pr-4 text-sm transition-colors duration-150 ease-out placeholder:text-muted hover:border-accent focus:bg-surface focus-visible:outline-accent"
             />
           </div>

@@ -42,8 +42,9 @@ class AccommodationCatalogQuery
                 ->whereColumn('room_types.accommodation_id', 'accommodations.id'));
 
         if (filled($filters['q'] ?? null)) {
-            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['q']);
-            $query->where('name', 'like', "%{$term}%");
+            // Escape '!' agar % dan _ dicocokkan harfiah di SQLite dan MySQL.
+            $term = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']);
+            $query->whereRaw("accommodations.name LIKE ? ESCAPE '!'", ["%{$term}%"]);
         }
         if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);

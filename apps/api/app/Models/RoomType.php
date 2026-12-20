@@ -12,6 +12,9 @@ class RoomType extends Model
     /** @use HasFactory<RoomTypeFactory> */
     use HasFactory;
 
+    /** Ubah tipe kamar ikut menaikkan updated_at penginapan (urutan "Terbaru"). */
+    protected $touches = ['accommodation'];
+
     protected $fillable = [
         'accommodation_id', 'name', 'capacity', 'price_weekday', 'price_weekend',
         'price_holiday', 'facilities', 'images',

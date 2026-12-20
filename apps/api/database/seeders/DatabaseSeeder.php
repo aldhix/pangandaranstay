@@ -15,7 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Data contoh + akun uji hanya untuk lokal/staging, tidak pernah di production.
+        if (app()->environment('production')) {
+            return;
+        }
 
         User::firstOrCreate(
             ['email' => 'test@example.com'],

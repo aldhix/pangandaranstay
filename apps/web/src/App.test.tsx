@@ -66,6 +66,40 @@ describe('Beranda', () => {
     })
   })
 
+  it('kategori/kawasan tidak valid di URL diabaikan, kotak cari maks. 100 huruf', async () => {
+    window.history.replaceState(null, '', '/?kategori=abc&kawasan=0')
+    render(<App />)
+    await screen.findByText('Hotel Surya Pantai')
+    const u = panggilanKatalog()[0]
+    expect(u.searchParams.has('category_id')).toBe(false)
+    expect(u.searchParams.has('location_id')).toBe(false)
+    expect(screen.getByRole('searchbox', { name: 'Cari nama penginapan' })).toHaveAttribute('maxLength', '100')
+  })
+
+  it('menu tema bisa dipakai dengan keyboard', async () => {
+    render(<App />)
+    const tombol = screen.getByRole('button', { name: 'Ganti tema' })
+    await userEvent.click(tombol)
+    expect(screen.getByRole('menuitemradio', { name: 'Sistem' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menuitemradio', { name: 'Terang' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(tombol).toHaveFocus()
+  })
+
+  it('"Muat lebih banyak" tidak menggandakan card dengan id sama', async () => {
+    handler = (url) => {
+      if (url.pathname.endsWith('/catalog/options')) return json(pilihanKontrak)
+      return url.searchParams.get('page') === '2' ? json(respon([hotelSurya, villaKarang], 2, 2, 3)) : json(respon([hotelSurya], 1, 2, 3))
+    }
+    render(<App />)
+    await screen.findByText('Hotel Surya Pantai')
+    await userEvent.click(screen.getByRole('button', { name: /Muat lebih banyak/ }))
+    await screen.findByText('Villa Karang Hawu')
+    expect(screen.getAllByText('Hotel Surya Pantai')).toHaveLength(1)
+  })
+
   it('tombol Gelap memasang tema gelap dan diingat', async () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: 'Ganti tema' }))

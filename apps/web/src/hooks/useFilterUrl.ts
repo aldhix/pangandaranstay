@@ -3,19 +3,22 @@ import type { FilterKatalog, Urutan } from '../types/api.ts'
 
 const URUTAN: Urutan[] = ['terbaru', 'harga_asc', 'harga_desc']
 
+// Hanya id angka positif; selain itu diabaikan agar API tidak membalas 422.
+const idValid = (v: string | null) => (v && /^[1-9]\d*$/.test(v) ? v : '')
+
 export function bacaFilter(search: string): FilterKatalog {
   const p = new URLSearchParams(search)
   const urut = p.get('urut') as Urutan
   return {
     q: p.get('q') ?? '',
-    kategori: p.get('kategori') ?? '',
-    kawasan: p.get('kawasan') ?? '',
+    kategori: idValid(p.get('kategori')),
+    kawasan: idValid(p.get('kawasan')),
     urut: URUTAN.includes(urut) ? urut : 'terbaru',
   }
 }
 
 function tulis(filter: FilterKatalog): string {
-  const p = new URLSearchParams(window.location.search) // pertahankan parameter lain (mis. mock)
+  const p = new URLSearchParams(window.location.search) // pertahankan parameter lain 
   const nilai: Record<keyof FilterKatalog, string> = {
     q: filter.q,
     kategori: filter.kategori,

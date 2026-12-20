@@ -1,5 +1,5 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as KeyboardEventReact } from 'react'
 import { bacaTema, gantiTema, type Tema } from '../tema.ts'
 
 const pilihanTema: { nilai: Tema; label: string; Ikon: typeof Sun }[] = [
@@ -13,7 +13,28 @@ export function PilihTema({ className = '' }: { className?: string }) {
   const [tema, setTema] = useState<Tema>(bacaTema)
   const [buka, setBuka] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const tombolRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const Ikon = pilihanTema.find((p) => p.nilai === tema)?.Ikon ?? Monitor
+
+  const tutup = (kembalikanFokus: boolean) => {
+    setBuka(false)
+    if (kembalikanFokus) tombolRef.current?.focus()
+  }
+
+  // Saat menu dibuka, fokus ke pilihan aktif.
+  useEffect(() => {
+    if (buka) menuRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+  }, [buka])
+
+  const geser = (e: KeyboardEventReact<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const item = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [])]
+    const i = item.indexOf(document.activeElement as HTMLButtonElement)
+    const n = item.length
+    item[(i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n]?.focus()
+  }
 
   useEffect(() => {
     if (!buka) return
@@ -21,7 +42,10 @@ export function PilihTema({ className = '' }: { className?: string }) {
       if (!ref.current?.contains(e.target as Node)) setBuka(false)
     }
     const tutupEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setBuka(false)
+      if (e.key === 'Escape') {
+        setBuka(false)
+        tombolRef.current?.focus()
+      }
     }
     document.addEventListener('pointerdown', tutupLuar)
     document.addEventListener('keydown', tutupEsc)
@@ -34,6 +58,7 @@ export function PilihTema({ className = '' }: { className?: string }) {
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button
+        ref={tombolRef}
         type="button"
         title="Ganti tema"
         aria-label="Ganti tema"
@@ -45,7 +70,7 @@ export function PilihTema({ className = '' }: { className?: string }) {
         <Ikon className="size-4" />
       </button>
       {buka && (
-        <div role="menu" aria-label="Tema" className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-surface p-1 shadow-lg">
+        <div ref={menuRef} role="menu" aria-label="Tema" onKeyDown={geser} className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-surface p-1 shadow-lg">
           {pilihanTema.map(({ nilai, label, Ikon: I }) => (
             <button
               key={nilai}
@@ -55,7 +80,7 @@ export function PilihTema({ className = '' }: { className?: string }) {
               onClick={() => {
                 gantiTema(nilai)
                 setTema(nilai)
-                setBuka(false)
+                tutup(true)
               }}
               className="sentuh flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 ease-out hover:bg-surface-2"
             >

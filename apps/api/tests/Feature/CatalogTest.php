@@ -6,7 +6,9 @@ use App\Models\Accommodation;
 use App\Models\Category;
 use App\Models\Location;
 use App\Models\RoomType;
+use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -161,5 +163,24 @@ class CatalogTest extends TestCase
         foreach (RoomType::all() as $r) {
             $this->assertTrue($r->price_weekday < $r->price_weekend && $r->price_weekend < $r->price_holiday);
         }
+    }
+
+    public function test_seeder_di_production_tidak_menanam_data_contoh(): void
+    {
+        $this->app['env'] = 'production';
+        $this->app->make(DatabaseSeeder::class)->setContainer($this->app)->run();
+
+        $this->assertSame(0, Accommodation::count());
+        $this->assertSame(0, User::count());
+    }
+
+    public function test_cari_dengan_garis_bawah_dan_persen_dicocokkan_harfiah(): void
+    {
+        $cocok = $this->penginapan(['name' => 'Villa a_b']);
+        $this->penginapan(['name' => 'Villa axb']);
+
+        $this->getJson('/api/accommodations?q=a_b')->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $cocok->id);
+        $this->getJson('/api/accommodations?q=%25')->assertOk()->assertJsonPath('meta.total', 0);
     }
 }

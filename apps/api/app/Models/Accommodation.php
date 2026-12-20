@@ -21,6 +21,9 @@ class Accommodation extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    /** Field internal admin: jangan pernah keluar lewat toArray()/JSON. */
+    protected $hidden = ['contact_name', 'whatsapp_number', 'rejection_reason'];
+
     protected $fillable = [
         'category_id', 'location_id', 'name', 'slug', 'description', 'address', 'maps_url',
         'facilities', 'images', 'contact_name', 'whatsapp_number', 'status',
