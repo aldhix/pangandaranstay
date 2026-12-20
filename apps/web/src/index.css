@@ -1,6 +1,6 @@
 /* Tema PangandaranStay (dari Lean Vibe Kit v1.4.14) — Tailwind CSS v4.
    Aturan pakainya: docs/kit/DESAIN.md bagian "Tampilan modern".
-   Aksen teal sesuai docs/KEPUTUSAN.md. Warna lain jangan ditulis di kode. */
+   Aksen biru (dari logo) sesuai docs/KEPUTUSAN.md. Warna lain jangan ditulis di kode. */
 @import "tailwindcss";
 
 /* Kelas `dark` di <html> = tema gelap (dipasang src/tema.ts). */
@@ -14,7 +14,7 @@
   --line: #e2e8f0;      /* garis pemisah, tepi isian */
   --fg: #0f172a;        /* teks utama */
   --muted: #64748b;     /* teks keterangan (kontras ≥ 4,5:1) */
-  --accent: #0f766e;    /* aksen (teal, lihat docs/KEPUTUSAN.md): tombol utama, tautan, menu aktif, fokus */
+  --accent: #0b6bcb;    /* aksen (biru ombak logo, lihat docs/KEPUTUSAN.md): tombol utama, tautan, menu aktif, fokus */
   --accent-fg: #ffffff; /* teks di atas aksen */
   --success: #15803d;
   --warning: #b45309;
@@ -28,7 +28,7 @@
   --line: #273244;
   --fg: #e5e7eb;
   --muted: #9ca3af;
-  --accent: #2dd4bf;
+  --accent: #29b6f6;
   --accent-fg: #0b1120;
   --success: #4ade80;
   --warning: #fbbf24;

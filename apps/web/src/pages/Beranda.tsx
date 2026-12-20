@@ -113,8 +113,11 @@ export default function Beranda() {
       <header className="border-b bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-3">
           <div className="flex h-8 items-center justify-between">
-            <span className="text-base font-semibold">
-              Pangandaran<span className="text-accent">Stay</span>
+            <span className="flex items-center gap-2 text-base font-semibold">
+              <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
+              <span>
+                Pangandaran<span className="text-accent">Stay</span>
+              </span>
             </span>
             <PilihTema />
           </div>
