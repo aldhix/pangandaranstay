@@ -1,10 +1,9 @@
-/* Tema bawaan Lean Vibe Kit (v1.4.14) — Tailwind CSS v4.
-   Salin ke apps/web/src/index.css (Laravel: resources/css/app.css) saat F00.
+/* Tema PangandaranStay (dari Lean Vibe Kit v1.4.14) — Tailwind CSS v4.
    Aturan pakainya: docs/kit/DESAIN.md bagian "Tampilan modern".
-   Ganti warna aksen sesuai docs/KEPUTUSAN.md (bawaan: indigo). Warna lain jangan ditulis di kode. */
+   Aksen teal sesuai docs/KEPUTUSAN.md. Warna lain jangan ditulis di kode. */
 @import "tailwindcss";
 
-/* Kelas `dark` di <html> = tema gelap (dipasang tema.example.ts). */
+/* Kelas `dark` di <html> = tema gelap (dipasang src/tema.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Nilai warna per tema. Hanya file ini yang menulis kode warna. */

@@ -1,7 +1,3 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+// API khusus REST: rute ada di routes/api.php (/api/*) dan health bawaan /up.

@@ -1,7 +1,5 @@
 // Ganti tema Terang / Gelap / Sistem (Lean Vibe Kit v1.4.14).
-// Salin ke apps/web/src/tema.ts saat F00. Tombolnya di menu akun (docs/kit/DESAIN.md "Tampilan modern").
-// Agar tidak berkedip, tempel juga skrip ini di <head> index.html (sebelum CSS):
-// <script>try{var t=localStorage.getItem('tema');if(t==='gelap'||(t!=='terang'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+// Anti-kedip: skrip kecil di <head> index.html memasang kelas `dark` sebelum CSS dimuat.
 
 export type Tema = 'terang' | 'gelap' | 'sistem';
 
