@@ -18,9 +18,13 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 | Variabel | App | Secret? | Diisi di (staging/production) | Staging | Production |
 |---|---|---|---|---|---|
 | `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables (dipakai saat build **dan** runtime Pages Function `functions/`) | URL API staging | URL API production |
+| `VITE_TURNSTILE_SITE_KEY` | web | tidak (publik) | Cloudflare Pages → Variables (saat build) | site key Turnstile staging (uji: `1x00000000000000000000AA`) | site key Turnstile production |
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
+| `TURNSTILE_SECRET_KEY` | api | **ya** | Laravel Cloud → Environment variables | kunci uji `1x0000000000000000000000000000000AA` (selalu lolos) atau secret widget staging | secret widget production (dashboard Cloudflare) |
 | `APP_KEY` | api | **ya** | Laravel Cloud | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | api | **ya** (password) | Laravel Cloud (database terpasang) | _(jangan ditulis)_ | _(jangan ditulis)_ |
+
+Sumber Turnstile (widget eksplisit + kunci uji): https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/ dan https://developers.cloudflare.com/turnstile/troubleshooting/testing/ . Kunci uji web `1x00000000000000000000AA` (selalu lulus) harus dipasangkan dengan secret uji api `1x0000000000000000000000000000000AA`.
 
 Lokal: `.env` di folder app, dibuat owner sekali: `cp .env.example .env` (lalu isi nilainya). Nilai secret tidak pernah ditulis di sini atau di repo.
 
@@ -35,5 +39,9 @@ Sumber: https://developers.cloudflare.com/pages/functions/get-started/ · https:
 1. `curl -s https://<domain-web>/penginapan/<slug> | grep og:title` → muncul `og:title` berisi nama penginapan.
 2. `curl -s https://<domain-web>/sitemap.xml | head` → daftar `<url>` beranda + detail.
 3. Opsional: tempel link detail di WhatsApp → preview berisi nama + foto.
+
+### Turnstile (F05): verifikasi anti-spam form daftar
+API memverifikasi token ke `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` (form: `secret`, `response`, `remoteip`; jawaban JSON `success`). Tanpa secret, semua pengajuan ditolak. Kunci uji (bukan untuk production): secret `1x0000000000000000000000000000000AA` selalu lolos, `2x0000000000000000000000000000000AA` selalu gagal; sitekey uji `1x00000000000000000000AA`.
+Sumber: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ · https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 
 Setup staging: lihat `docs/kit/STAGING.md`.
