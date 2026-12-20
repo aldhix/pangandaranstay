@@ -22,7 +22,7 @@ class ListAccommodationsRequest extends FormRequest
             'day_type' => ['nullable', Rule::in(array_column(config('catalog.day_types'), 'key'))],
             'price_range' => ['nullable', Rule::in(array_column(config('catalog.price_ranges'), 'key'))],
             'guests' => ['nullable', 'integer', 'min:1', 'max:20'],
-            'facilities' => ['nullable', 'string', function (string $attribute, mixed $value, \Closure $fail) {
+            'facilities' => ['bail', 'nullable', 'string', function (string $attribute, mixed $value, \Closure $fail) {
                 $valid = AccommodationCatalogQuery::facilityKeys();
                 foreach (self::splitFacilities($value) as $key) {
                     if (! in_array($key, $valid, true)) {

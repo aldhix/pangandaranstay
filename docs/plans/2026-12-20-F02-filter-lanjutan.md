@@ -49,3 +49,6 @@ Harga + tamu + fasilitas kamar harus cocok di **tipe kamar yang sama**; `price_f
 422 `{ "message": "Jenis hari tidak valid.", "errors": { "day_type": ["Jenis hari tidak valid."] } }`
 422 `{ "message": "Rentang harga tidak valid.", "errors": { "price_range": ["Rentang harga tidak valid."] } }`
 Web: `hari`/`harga`/`tamu`/`fasilitas` di URL → `day_type`/`price_range`/`guests`/`facilities`. Angka "Tampilkan N" = `meta.total` dari `per_page=1`.
+
+## Catatan review
+- Data contoh lama (fasilitas `WiFi`/`AC`) tidak diperbarui seeder → lokal/staging perlu `migrate:fresh --seed` agar filter fasilitas terisi.

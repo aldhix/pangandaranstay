@@ -37,6 +37,9 @@ type Props = {
   buka: boolean
   onTutup: () => void
   opsi: OpsiFilter | null
+  /** `/catalog/options` gagal: tampilkan pesan + "Coba lagi". */
+  opsiGagal?: boolean
+  onCobaLagi?: () => void
   /** Filter yang sedang berlaku (dari URL). */
   filter: FilterKatalog
   onTerapkan: (draf: DrafFilter) => void
@@ -44,7 +47,7 @@ type Props = {
   hitung: (draf: FilterKatalog, signal: AbortSignal) => Promise<number>
 }
 
-export function PanelFilter({ buka, onTutup, opsi, filter, onTerapkan, hitung }: Props) {
+export function PanelFilter({ buka, onTutup, opsi, opsiGagal = false, onCobaLagi, filter, onTerapkan, hitung }: Props) {
   const idJudul = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const tutupRef = useRef<HTMLButtonElement>(null)
@@ -149,7 +152,12 @@ export function PanelFilter({ buka, onTutup, opsi, filter, onTerapkan, hitung }:
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-5 pb-4">
-          {!opsi ? (
+          {!opsi && opsiGagal ? (
+            <div role="alert" className="flex flex-col items-start gap-3 py-6 text-sm">
+              <p>Opsi filter gagal dimuat.</p>
+              <button type="button" onClick={onCobaLagi} className="sentuh h-10 rounded-md border px-4 font-medium transition-colors duration-150 ease-out hover:bg-surface-2">Coba lagi</button>
+            </div>
+          ) : !opsi ? (
             <div className="space-y-4" aria-busy="true" aria-label="Memuat opsi filter">
               {Array.from({ length: 5 }, (_, i) => (
                 <div key={i} className="h-10 animate-pulse rounded-lg bg-surface-2" />

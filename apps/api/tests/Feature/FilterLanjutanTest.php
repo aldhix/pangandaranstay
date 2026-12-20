@@ -136,6 +136,7 @@ class FilterLanjutanTest extends TestCase
         $kasus = [
             ['facilities=terbang', 'facilities', 'Fasilitas tidak dikenal.'],
             ['facilities=wifi,terbang', 'facilities', 'Fasilitas tidak dikenal.'],
+            ['facilities[]=wifi', 'facilities', 'Fasilitas tidak dikenal.'],
             ['guests=0', 'guests', 'Jumlah tamu 1 sampai 20.'],
             ['guests=21', 'guests', 'Jumlah tamu 1 sampai 20.'],
             ['guests=abc', 'guests', 'Jumlah tamu 1 sampai 20.'],

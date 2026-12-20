@@ -49,8 +49,11 @@ export default function Beranda() {
   const lagiRef = useRef<AbortController | null>(null)
 
   // Satu request /catalog/options: kategori, kawasan, fasilitas, rentang harga, jenis hari.
+  const [opsiGagal, setOpsiGagal] = useState(false)
+  const [opsiCoba, setOpsiCoba] = useState(0)
   useEffect(() => {
     const ctrl = new AbortController()
+    setOpsiGagal(false)
     ambilOpsiFilter(ctrl.signal)
       .then((o) => {
         setPilihan({ categories: o.categories, locations: o.locations })
@@ -58,10 +61,12 @@ export default function Beranda() {
         setOpsiSelesai(true)
       })
       .catch(() => {
-        if (!ctrl.signal.aborted) setOpsiSelesai(true)
+        if (ctrl.signal.aborted) return
+        setOpsiGagal(true)
+        setOpsiSelesai(true)
       })
     return () => ctrl.abort()
-  }, [])
+  }, [opsiCoba])
 
   // Nilai URL yang tak dikenal opsi API diabaikan (tunggu opsi bila URL memuat filter F02).
   const efektif = useMemo(() => saringDenganOpsi(filter, opsi), [filter, opsi])
@@ -205,6 +210,8 @@ export default function Beranda() {
         buka={panelBuka}
         onTutup={tutupPanel}
         opsi={opsi}
+        opsiGagal={opsiGagal}
+        onCobaLagi={() => setOpsiCoba((n) => n + 1)}
         filter={efektif}
         onTerapkan={(d) => setFilter(d)}
         hitung={hitungKatalog}

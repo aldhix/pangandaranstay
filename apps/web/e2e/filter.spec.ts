@@ -67,13 +67,13 @@ test('panel: Weekend + 1 fasilitas -> Tampilkan -> URL, label "Weekend", tombol 
   await dlg.locator('label', { hasText: 'Weekend' }).click() // label terlihat: Playwright menunggu panel selesai bergeser
   await expect(dlg.getByRole('radio', { name: 'Weekend' })).toBeChecked()
   await dlg.getByRole('button', { name: 'Wi-Fi' }).click()
-  if (info.project.name === 'hp') await page.screenshot({ path: 'e2e-screenshots/filter-hp.jpg', type: 'jpeg', quality: 60 })
   await dlg.getByRole('button', { name: /^Tampilkan \d+ penginapan$/ }).click()
   await expect(dlg).toHaveCount(0)
   await expect(page).toHaveURL(/hari=weekend/)
   await expect(page).toHaveURL(/fasilitas=wifi/)
   await expect(page.getByRole('article').getByText('Weekend')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Filter (2)' })).toBeVisible()
+  if (info.project.name === 'hp') await page.screenshot({ path: 'e2e-screenshots/filter-hp.jpg', type: 'jpeg', quality: 60 })
 })
 
 test('Reset di panel mengosongkan filter; hasil kosong menampilkan "Reset filter"', async ({ page }) => {

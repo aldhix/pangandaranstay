@@ -23,6 +23,15 @@ function Wadah({ hitung, terapkan = () => {} }: { hitung: (f: FilterKatalog, s: 
 afterEach(() => vi.useRealTimers())
 
 describe('PanelFilter', () => {
+  it('opsi gagal dimuat -> pesan + "Coba lagi" memanggil muat ulang', async () => {
+    const user = userEvent.setup()
+    const cobaLagi = vi.fn()
+    render(<PanelFilter buka onTutup={() => {}} opsi={null} opsiGagal onCobaLagi={cobaLagi} filter={awal} hitung={async () => 0} onTerapkan={() => {}} />)
+    expect(screen.getByText('Opsi filter gagal dimuat.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Coba lagi' }))
+    expect(cobaLagi).toHaveBeenCalledOnce()
+  })
+
   it('terbuka sebagai dialog dengan fokus di tombol tutup, Esc menutup dan fokus kembali', async () => {
     const user = userEvent.setup()
     render(<Wadah hitung={async () => 5} />)
