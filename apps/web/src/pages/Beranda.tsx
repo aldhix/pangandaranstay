@@ -112,19 +112,14 @@ export default function Beranda() {
   return (
     <div className="min-h-dvh">
       <header className="bg-surface">
-        <div className="mx-auto max-w-6xl px-4 pb-6 pt-3 sm:pb-8">
-          <div className="flex h-10 items-center justify-between">
-            <span className="flex items-center gap-2 text-base font-semibold">
-              <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
-              <span>
-                Pangandaran<span className="text-accent">Stay</span>
-              </span>
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 md:grid-cols-[1fr_minmax(0,28rem)_1fr]">
+          <span className="flex items-center gap-2 text-base font-semibold">
+            <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
+            <span>
+              Pangandaran<span className="text-accent">Stay</span>
             </span>
-            <PilihTema />
-          </div>
-          <p className="mt-6 text-xs font-medium tracking-wide text-accent uppercase sm:mt-10">Katalog penginapan Pangandaran</p>
-          <h1 className="mt-2 max-w-xl text-2xl font-semibold leading-tight sm:text-3xl">Temukan penginapan terbaik untuk liburanmu.</h1>
-          <div className="relative mt-5 sm:max-w-lg">
+          </span>
+          <div className="relative col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
@@ -135,6 +130,7 @@ export default function Beranda() {
               className="h-11 w-full rounded-full border bg-surface pl-10 pr-4 text-sm transition-colors duration-150 ease-out placeholder:text-muted hover:border-accent focus-visible:outline-accent"
             />
           </div>
+          <PilihTema className="justify-self-end" />
         </div>
       </header>
 
@@ -180,10 +176,13 @@ export default function Beranda() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-10 pt-4">
-        <p className="h-4 text-xs text-muted" role="status">
-          {status === 'ok' && meta ? `${meta.total} penginapan` : ''}
-        </p>
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="text-lg font-semibold sm:text-xl">Temukan penginapan terbaik untuk liburanmu.</h1>
+          <p className="h-4 text-xs text-muted" role="status">
+            {status === 'ok' && meta ? `${meta.total} penginapan` : ''}
+          </p>
+        </div>
 
         {status === 'memuat' && (
           <div className="mt-3 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Memuat daftar">
