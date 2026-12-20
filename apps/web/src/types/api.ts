@@ -49,3 +49,33 @@ export type OpsiFilter = {
 export type PilihanKatalog = { categories: Pilihan[]; locations: Pilihan[] }
 /** Respons lengkap GET /catalog/options. */
 export type OpsiKatalog = PilihanKatalog & OpsiFilter
+
+/** F03: tarif per jenis hari (kunci = key di day_types). */
+export type TarifHari = { weekday: number; weekend: number; holiday: number }
+
+export type TipeKamar = {
+  id: number
+  name: string
+  capacity: number
+  facilities: OpsiItem[]
+  images: string[]
+  prices: TarifHari
+}
+
+/** F03: respons GET /accommodations/{slug}. */
+export type DetailPenginapan = {
+  id: number
+  slug: string
+  name: string
+  description: string | null
+  address: string | null
+  maps_url: string | null
+  whatsapp_number: string | null
+  category: Pilihan
+  location: Pilihan
+  facilities: OpsiItem[]
+  images: string[]
+  room_types: TipeKamar[]
+  price_from: number
+  updated_at: string
+}

@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { pilihanKontrak as opsiFilterMock } from '../test-kontrak.ts'
 import { bacaFilter } from '../hooks/useFilterUrl.ts'
@@ -123,10 +124,20 @@ describe('bacaFilter F02', () => {
 describe('KartuPenginapan F02', () => {
   const item = { id: 1, slug: 'a', name: 'A', category: { id: 1, name: 'Hotel' }, location: { id: 1, name: 'X' }, image: null, price_from: 350000, day_type: null, updated_at: '' }
   it('label hari bila jenis hari dipilih, "mulai" bila tidak', () => {
-    const { rerender } = render(<KartuPenginapan item={{ ...item, day_type: { key: 'weekend', label: 'Weekend' } }} />)
+    const { rerender } = render(<KartuPenginapan item={{ ...item, day_type: { key: 'weekend', label: 'Weekend' } }} />, { wrapper: MemoryRouter })
     expect(screen.getByText('Weekend')).toBeInTheDocument()
     expect(screen.queryByText('mulai')).not.toBeInTheDocument()
     rerender(<KartuPenginapan item={item} />)
     expect(screen.getByText('mulai')).toBeInTheDocument()
+  })
+})
+
+describe('KartuPenginapan F03 tautan', () => {
+  const item = { id: 1, slug: 'hotel-a', name: 'A', category: { id: 1, name: 'Hotel' }, location: { id: 1, name: 'X' }, image: null, price_from: 350000, day_type: null, updated_at: '' }
+  it('menuju detail; membawa ?hari= bila filter jenis hari aktif', () => {
+    const { rerender } = render(<KartuPenginapan item={item} />, { wrapper: MemoryRouter })
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/penginapan/hotel-a')
+    rerender(<KartuPenginapan item={{ ...item, day_type: { key: 'weekend', label: 'Weekend' } }} />)
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/penginapan/hotel-a?hari=weekend')
   })
 })

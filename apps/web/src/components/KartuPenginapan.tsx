@@ -1,10 +1,13 @@
 import { ImageOff, MapPin } from 'lucide-react'
+import { Link } from 'react-router'
 import type { Penginapan } from '../types/api.ts'
-
-const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+import { formatRupiah } from './format.ts'
 
 export function KartuPenginapan({ item }: { item: Penginapan }) {
+  // Filter jenis hari aktif (day_type terisi) dibawa ke detail agar tarifnya disorot.
+  const tujuan = `/penginapan/${item.slug}${item.day_type ? `?hari=${encodeURIComponent(item.day_type.key)}` : ''}`
   return (
+    <Link to={tujuan} state={{ dariKatalog: true }} className="block rounded-xl">
     <article className="group overflow-hidden rounded-xl border bg-surface shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
       <div className="relative overflow-hidden bg-surface-2">
         {item.image ? (
@@ -35,10 +38,11 @@ export function KartuPenginapan({ item }: { item: Penginapan }) {
           ) : (
             <span className="text-xs text-muted">mulai </span>
           )}
-          <span className="font-semibold tabular-nums">{rupiah.format(item.price_from).replace(/\s/g, '')}</span>
+          <span className="font-semibold tabular-nums">{formatRupiah(item.price_from)}</span>
           <span className="text-xs text-muted"> /malam</span>
         </p>
       </div>
     </article>
+    </Link>
   )
 }
