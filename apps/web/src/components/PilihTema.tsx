@@ -8,10 +8,10 @@ const pilihanTema: { nilai: Tema; label: string; Ikon: typeof Sun }[] = [
   { nilai: 'sistem', label: 'Tema sistem', Ikon: Monitor },
 ]
 
-export function PilihTema() {
+export function PilihTema({ className = '' }: { className?: string }) {
   const [tema, setTema] = useState<Tema>(bacaTema)
   return (
-    <div className="flex items-center gap-1 rounded-md border p-0.5" role="group" aria-label="Pilih tema">
+    <div className={`flex items-center gap-1 rounded-md border p-0.5 ${className}`} role="group" aria-label="Pilih tema">
       {pilihanTema.map(({ nilai, label, Ikon }) => (
         <button
           key={nilai}

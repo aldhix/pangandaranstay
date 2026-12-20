@@ -9,14 +9,17 @@ import type { MetaHalaman, Penginapan, PilihanKatalog, Urutan } from '../types/a
 
 type Status = 'memuat' | 'ok' | 'gagal'
 
+// Foto sampul sementara (4a). Sebelum rilis diganti foto pantai Pangandaran asli di public/sampul.jpg.
+const fotoSampul = 'https://picsum.photos/id/1050/1600/900'
+
 const urutan: { nilai: Urutan; label: string }[] = [
-  { nilai: 'terbaru', label: 'Terakhir diperbarui' },
-  { nilai: 'harga_asc', label: 'Harga terendah' },
-  { nilai: 'harga_desc', label: 'Harga tertinggi' },
+  { nilai: 'terbaru', label: 'Terbaru' },
+  { nilai: 'harga_asc', label: 'Termurah' },
+  { nilai: 'harga_desc', label: 'Termahal' },
 ]
 
 const isian =
-  'h-9 rounded-md border bg-surface px-3 text-sm transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-accent'
+  'h-9 rounded-full border bg-surface px-4 text-sm transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-accent'
 
 function Chip({ aktif, onClick, children }: { aktif: boolean; onClick: () => void; children: string }) {
   return (
@@ -24,7 +27,7 @@ function Chip({ aktif, onClick, children }: { aktif: boolean; onClick: () => voi
       type="button"
       aria-pressed={aktif}
       onClick={onClick}
-      className="sentuh h-8 shrink-0 rounded-full border px-3 text-xs transition-colors duration-150 ease-out hover:bg-surface-2 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-fg"
+      className="sentuh h-9 shrink-0 rounded-full border px-4 text-xs font-medium transition-colors duration-150 ease-out hover:bg-surface-2 bg-surface aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-fg"
     >
       {children}
     </button>
@@ -110,34 +113,37 @@ export default function Beranda() {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-3">
-          <div className="flex h-8 items-center justify-between">
+      <header className="relative isolate overflow-hidden">
+        <img src={fotoSampul} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-photo-overlay" />
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-3 text-on-photo sm:pb-12">
+          <div className="flex h-10 items-center justify-between">
             <span className="flex items-center gap-2 text-base font-semibold">
-              <img src="/logo.svg" alt="" width="32" height="32" className="size-8" />
-              <span>
-                Pangandaran<span className="text-accent">Stay</span>
+              <span className="grid size-9 place-items-center rounded-lg bg-surface">
+                <img src="/logo.svg" alt="" width="28" height="28" className="size-7" />
               </span>
+              <span>PangandaranStay</span>
             </span>
-            <PilihTema />
+            <PilihTema className="border-transparent bg-surface" />
           </div>
-          <h1 className="mt-4 text-lg font-semibold">Temukan penginapan terbaik untuk liburanmu.</h1>
-          <div className="relative mt-3 sm:max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <p className="mt-8 text-xs font-medium tracking-wide uppercase opacity-90 sm:mt-12">Katalog penginapan Pangandaran</p>
+          <h1 className="mt-2 max-w-xl text-2xl font-semibold leading-tight sm:text-3xl">Temukan penginapan terbaik untuk liburanmu.</h1>
+          <div className="relative mt-6 sm:max-w-lg">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
               value={teks}
               onChange={(e) => setTeks(e.target.value)}
-              placeholder="Cari nama penginapan"
+              placeholder="Cari nama hotel, villa, homestay…"
               aria-label="Cari nama penginapan"
-              className={`${isian} w-full pl-9`}
+              className="h-11 w-full rounded-full border-0 bg-surface pl-10 pr-4 text-sm text-fg shadow-lg placeholder:text-muted focus-visible:outline-accent"
             />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="sticky top-0 z-10 border-b bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
           <div className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori">
             <Chip aktif={filter.kategori === ''} onClick={() => setFilter({ kategori: '' })}>
               Semua
@@ -153,7 +159,7 @@ export default function Beranda() {
               aria-label="Kawasan"
               value={filter.kawasan}
               onChange={(e) => setFilter({ kawasan: e.target.value })}
-              className={`${isian} min-w-0 flex-1`}
+              className={`${isian} min-w-0 flex-1 sm:w-48 sm:flex-none`}
             >
               <option value="">Semua kawasan</option>
               {pilihan.locations.map((l) => (
@@ -166,7 +172,7 @@ export default function Beranda() {
               aria-label="Urutkan"
               value={filter.urut}
               onChange={(e) => setFilter({ urut: e.target.value as Urutan })}
-              className={`${isian} min-w-0 flex-1`}
+              className={`${isian} min-w-0 flex-1 sm:w-36 sm:flex-none`}
             >
               {urutan.map((u) => (
                 <option key={u.nilai} value={u.nilai}>
@@ -176,8 +182,10 @@ export default function Beranda() {
             </select>
           </div>
         </div>
+      </div>
 
-        <p className="mt-4 h-4 text-xs text-muted" role="status">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-4">
+        <p className="h-4 text-xs text-muted" role="status">
           {status === 'ok' && meta ? `${meta.total} penginapan` : ''}
         </p>
 

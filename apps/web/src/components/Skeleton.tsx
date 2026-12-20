@@ -9,7 +9,7 @@ export function SkeletonKartu() {
       <div className="space-y-2 p-4">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="h-4 w-2/5" />
+        <Skeleton className="mt-3 h-5 w-2/5" />
       </div>
     </div>
   )

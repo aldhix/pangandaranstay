@@ -47,6 +47,9 @@ const baris: [string, number, number, number][] = [
   ['Guest House Pondok Selancar', 5, 3, 290000],
 ]
 
+// Foto pemandangan pilihan (sementara, 4a).
+const fotoId = [1011, 1015, 1016, 1018, 1039, 1043, 1044, 1050, 1053, 128, 142, 164, 188, 211, 28, 37, 47, 49, 54, 58, 1036, 135, 177, 190]
+
 const slugKan = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
 export const penginapanMock: Penginapan[] = baris.map(([name, k, l, price_from], i) => {
@@ -57,7 +60,7 @@ export const penginapanMock: Penginapan[] = baris.map(([name, k, l, price_from],
     name,
     category: kategoriMock.find((x) => x.id === k)!,
     location: kawasanMock.find((x) => x.id === l)!,
-    image: `https://picsum.photos/seed/${slug}/800/600`,
+    image: `https://picsum.photos/id/${fotoId[i % fotoId.length]}/800/600`,
     price_from,
     updated_at: new Date(Date.UTC(2026, 11, 20 - i, 8, 0, 0)).toISOString(),
   }
