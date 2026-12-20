@@ -19,10 +19,12 @@ export async function onRequestGet(ctx: Konteks): Promise<Response> {
     const res = await fetch(`${apiBaseDari(ctx.env.VITE_API_URL, asal)}/accommodations/${encodeURIComponent(slug)}`, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(3000),
-    })
+      cf: { cacheTtl: 300 }, // cache edge 5 menit: kunjungan berikutnya tidak menunggu API
+    } as RequestInit)
     if (!res.ok) return asli
     const { data } = (await res.json()) as { data: DetailPenginapan }
-    const html = sisipMeta(await asli.text(), metaDetail(data, asal))
+    const meta = metaDetail(data, asal) // dihitung sebelum asli dibaca: JSON rusak → HTML asli utuh
+    const html = sisipMeta(await asli.text(), meta)
     const headers = new Headers(asli.headers)
     headers.delete('content-length')
     headers.delete('etag')

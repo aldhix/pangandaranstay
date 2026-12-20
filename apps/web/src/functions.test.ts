@@ -36,6 +36,21 @@ describe('functions/penginapan/[slug]', () => {
     expect(await (await detail(ctxDetail('tidak-ada'))).text()).toBe(indexHtml)
   })
 
+  it('JSON API rusak → HTML asli utuh', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json({ data: { name: 'X' } }))))
+    expect(await (await detail(ctxDetail('hotel-surya-pantai'))).text()).toBe(indexHtml)
+  })
+
+  it('balasan aset bukan HTML / bukan 200 → diteruskan tanpa memanggil API', async () => {
+    const f = vi.fn()
+    vi.stubGlobal('fetch', f)
+    const svg = new Response('<svg/>', { headers: { 'content-type': 'image/svg+xml' } })
+    expect(await detail({ ...ctxDetail('a'), next: () => Promise.resolve(svg) })).toBe(svg)
+    const tidakUbah = new Response(null, { status: 304 })
+    expect(await detail({ ...ctxDetail('a'), next: () => Promise.resolve(tidakUbah) })).toBe(tidakUbah)
+    expect(f).not.toHaveBeenCalled()
+  })
+
   it('error jaringan → HTML asli', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('gagal'))))
     expect(await (await detail(ctxDetail('hotel-surya-pantai'))).text()).toBe(indexHtml)
