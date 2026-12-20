@@ -13,7 +13,7 @@ class StoreSubmissionRequest extends FormRequest
 
     public const MAX_ROOM_TYPES = 5;
 
-    public const MAX_ROOM_IMAGES = 3;
+    public const MAX_ROOM_IMAGES = 2;
 
     public const MAX_IMAGE_KB = 5120;
 

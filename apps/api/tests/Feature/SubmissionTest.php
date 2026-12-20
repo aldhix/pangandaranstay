@@ -167,7 +167,7 @@ class SubmissionTest extends TestCase
 
         $this->kirim(['images' => array_map($img, range(1, 9))])->assertStatus(422)->assertJsonValidationErrors(['images']);
         $this->kirim(['room_types' => array_map($room, range(1, 6))])->assertStatus(422)->assertJsonValidationErrors(['room_types']);
-        $this->kirim(['room_types' => [$room() + ['images' => array_map($img, range(1, 4))]]])
+        $this->kirim(['room_types' => [$room() + ['images' => array_map($img, range(1, 3))]]])
             ->assertStatus(422)->assertJsonValidationErrors(['room_types.0.images']);
         $this->assertNothingSaved();
     }
@@ -175,7 +175,7 @@ class SubmissionTest extends TestCase
     public function test_batas_tepat_diterima(): void
     {
         $img = fn () => UploadedFile::fake()->image('x.jpg');
-        $room = fn () => ['name' => 'Kamar', 'capacity' => 20, 'price_weekday' => 10000, 'price_weekend' => 10000, 'price_holiday' => 10000, 'images' => array_map($img, range(1, 3))];
+        $room = fn () => ['name' => 'Kamar', 'capacity' => 20, 'price_weekday' => 10000, 'price_weekend' => 10000, 'price_holiday' => 10000, 'images' => array_map($img, range(1, 2))];
 
         $this->kirim(['images' => array_map($img, range(1, 8)), 'room_types' => array_map($room, range(1, 5))])->assertCreated();
         $this->assertSame(5, RoomType::count());

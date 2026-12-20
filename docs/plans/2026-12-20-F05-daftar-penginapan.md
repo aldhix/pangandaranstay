@@ -5,12 +5,12 @@ Pengerjaan: subagen (fitur besar, web + api): frontend 4a, lalu backend + fronte
 UI disetujui: dafae53
 
 ## Layar
-- `/daftar`: wizard 6 langkah + garis progres, draf teks di `localStorage`. 1 Kontak (nama penanggung jawab, WhatsApp) · 2 Penginapan (nama, kategori, kawasan, deskripsi) · 3 Lokasi (alamat, link Google Maps) · 4 Fasilitas (chip, opsional) + foto penginapan 1–8 (pratinjau, hapus, urutan pertama = utama) · 5 Tipe kamar 1–5 (nama, kapasitas, 3 tarif; fasilitas kamar + foto 0–3 di "Lainnya") · 6 Periksa: ringkasan + centang persetujuan + Turnstile + Kirim → layar sukses.
+- `/daftar`: wizard 6 langkah + garis progres, draf teks di `localStorage`. 1 Kontak (nama penanggung jawab, WhatsApp) · 2 Penginapan (nama, kategori, kawasan, deskripsi) · 3 Lokasi (alamat, link Google Maps) · 4 Fasilitas (chip, opsional) + foto penginapan 1–8 (pratinjau, hapus, urutan pertama = utama) · 5 Tipe kamar 1–5 (nama, kapasitas, 3 tarif; fasilitas kamar + foto 0–2 di "Lainnya") · 6 Periksa: ringkasan + centang persetujuan + Turnstile + Kirim → layar sukses.
 
 ## Kriteria terima
 - ☐ Wizard 6 langkah; Lanjut ditolak dengan pesan di dekat isian bila wajib kosong/tidak valid; Kembali tidak menghapus isian; refresh tidak menghapus isian teks.
-- ☐ Foto: hanya JPG/PNG/WebP ≤ 5 MB; maks. 8 foto penginapan, 5 tipe kamar, 3 foto per kamar.
-- ☐ Kirim tanpa centang persetujuan / Turnstile gagal → ditolak dengan pesan jelas; tombol Kirim nonaktif + spinner saat mengirim.
+- ☐ Foto: hanya JPG/PNG/WebP ≤ 5 MB; maks. 8 foto penginapan, 5 tipe kamar, 2 foto per kamar; foto diperkecil ke 1600 px JPEG + EXIF dibuang sebelum dikirim.
+- ☐ Tanpa centang persetujuan / Turnstile gagal → ditolak, pesan jelas; Kirim nonaktif + spinner saat mengirim.
 - ☐ Kirim sukses → layar sukses, draf browser dihapus; data tersimpan status `pending` dan tidak muncul di katalog/detail/sitemap.
 - ☐ Foto pengajuan tidak bisa diakses publik sebelum diterbitkan.
 
@@ -47,7 +47,7 @@ UI disetujui: dafae53
 | `facilities[]` | opsional, key fasilitas penginapan |
 | `images[]` | wajib 1–8, jpg/png/webp ≤ 5 MB; urutan = urutan foto |
 | `room_types[i][name\|capacity\|price_weekday\|price_weekend\|price_holiday]` | wajib, 1–5 tipe; nama 2–100, kapasitas int 1–20, tarif int ≥ 10000 |
-| `room_types[i][facilities][]` · `room_types[i][images][]` | opsional; key fasilitas kamar · 0–3 foto, aturan sama |
+| `room_types[i][facilities][]` · `room_types[i][images][]` | opsional; key fasilitas kamar · 0–2 foto, aturan sama |
 | `consent` | wajib `1` · `turnstile_token` wajib, diverifikasi ke Cloudflare |
 Field lain (mis. `status`) diabaikan → `pending`, foto disk privat.
 201: `{ "data": { "id": 12 } }`

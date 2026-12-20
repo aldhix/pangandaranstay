@@ -51,5 +51,5 @@ Setup staging: lihat `docs/kit/STAGING.md`.
 Disk lokal Laravel Cloud tidak permanen (hilang saat deploy, beda tiap replika). Sumber: https://laravel.com/cloud/docs/environments.md · https://laravel.com/cloud/docs/resources/object-storage.md
 1. Laravel Cloud → environment → kanvas infrastruktur → **Add bucket** → tipe *Laravel Object Storage*, visibilitas **private**, isi *disk name* (mis. `submissions`) → redeploy.
 2. Isi `SUBMISSIONS_DISK` = disk name tadi. Paket `league/flysystem-aws-s3-v3` perlu dipasang di `apps/api` (minta Claude).
-3. Batas upload PHP (`upload_max_filesize` ≥ 5M, `post_max_size` ≥ ±120M, `max_file_uploads` ≥ 23) tidak tercantum di dokumentasi Laravel Cloud → tanyakan support (https://laravel.com/cloud/docs/support.md), lalu uji 1 pengajuan dengan 23 foto asli di staging.
+3. Batas upload PHP (`upload_max_filesize` ≥ 5M, `post_max_size` ≥ ±100M, `max_file_uploads` ≥ 18; foto sudah diperkecil di browser ±300 KB) tidak tercantum di dokumentasi Laravel Cloud → tanyakan support (https://laravel.com/cloud/docs/support.md), lalu uji 1 pengajuan dengan 18 foto asli di staging.
 4. IP asli pengguna (throttle 5/menit + Turnstile) tidak tercantum di dokumentasi (https://laravel.com/cloud/docs/network.md) → di staging kirim 6 pengajuan dari 2 HP berbeda; bila HP kedua ikut kena 429, minta Claude mengatur trusted proxies.

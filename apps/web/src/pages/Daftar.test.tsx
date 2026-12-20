@@ -253,7 +253,7 @@ describe('Daftar penginapan', () => {
     expect(await screen.findByRole('link', { name: 'Daftarkan penginapan' })).toHaveAttribute('href', '/daftar')
   })
 
-  it('membatasi 8 foto penginapan, 5 tipe kamar, 3 foto per kamar', async () => {
+  it('membatasi 8 foto penginapan, 5 tipe kamar, 2 foto per kamar', async () => {
     const u = userEvent.setup({ applyAccept: false })
     localStorage.setItem(KUNCI_DRAF, JSON.stringify({ langkah: 4, data: {} }))
     const { unmount } = render(<App />)
@@ -272,8 +272,8 @@ describe('Daftar penginapan', () => {
     expect(tambah).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Tambah tipe kamar/ })).not.toBeInTheDocument()
     await u.click(screen.getByText(/Lainnya \(fasilitas dan foto kamar\)/))
-    await u.upload(screen.getByLabelText(/Tambah foto kamar/i), Array.from({ length: 4 }, (_, i) => foto(`k${i}.jpg`)))
-    expect(screen.getByText('Maksimal 3 foto.')).toBeInTheDocument()
+    await u.upload(screen.getByLabelText(/Tambah foto kamar/i), Array.from({ length: 3 }, (_, i) => foto(`k${i}.jpg`)))
+    expect(screen.getByText('Maksimal 2 foto.')).toBeInTheDocument()
     expect(screen.queryByLabelText(/Tambah foto kamar/i)).not.toBeInTheDocument()
   })
 

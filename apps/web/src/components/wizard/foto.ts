@@ -3,7 +3,7 @@ import type { FotoPilihan, KamarDraf } from '../../types/api.ts'
 export const TIPE_FOTO = ['image/jpeg', 'image/png', 'image/webp']
 export const MAKS_BYTE = 5 * 1024 * 1024
 export const MAKS_FOTO_PENGINAPAN = 8
-export const MAKS_FOTO_KAMAR = 3
+export const MAKS_FOTO_KAMAR = 2
 export const MAKS_KAMAR = 5
 
 let urut = 0

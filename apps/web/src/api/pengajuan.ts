@@ -1,5 +1,6 @@
 import { config } from '../config.ts'
-import type { DrafPengajuan, FotoPengajuan, HasilPengajuan } from '../types/api.ts'
+import { perkecilFoto } from '../components/wizard/perkecil.ts'
+import type { DrafPengajuan, FotoPengajuan, FotoPilihan, HasilPengajuan } from '../types/api.ts'
 
 /** Galat validasi server (422): pesan per isian. */
 export class GalatValidasi extends Error {
@@ -48,10 +49,18 @@ export function susunFormPengajuan(data: DrafPengajuan, foto: FotoPengajuan, tur
 
 type ResponGalat = { message?: string; errors?: Record<string, string[]> }
 
+/** Semua foto diperkecil + EXIF dibuang sebelum dikirim. */
+async function perkecilSemua(foto: FotoPengajuan): Promise<FotoPengajuan> {
+  const kecil = (daftar: FotoPilihan[]) => Promise.all(daftar.map(async (x) => ({ ...x, file: await perkecilFoto(x.file) })))
+  const kamar = await Promise.all(Object.entries(foto.kamar).map(async ([uid, d]) => [uid, await kecil(d)] as const))
+  return { penginapan: await kecil(foto.penginapan), kamar: Object.fromEntries(kamar) }
+}
+
 export async function kirimPengajuan(data: DrafPengajuan, foto: FotoPengajuan, turnstileToken: string, signal?: AbortSignal): Promise<HasilPengajuan> {
+  const fotoKecil = await perkecilSemua(foto)
   const res = await fetch(`${config.apiBase}/submissions`, {
     method: 'POST',
-    body: susunFormPengajuan(data, foto, turnstileToken),
+    body: susunFormPengajuan(data, fotoKecil, turnstileToken),
     headers: { Accept: 'application/json' },
     signal,
   })
