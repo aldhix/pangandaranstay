@@ -9,6 +9,7 @@ import { DaftarFasilitas } from '../components/LabelFasilitas.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { Skeleton } from '../components/Skeleton.tsx'
 import { adaKontak, TombolKontak } from '../components/TombolKontak.tsx'
+import { metaDetail } from '../seo.ts'
 import type { DetailPenginapan, OpsiItem } from '../types/api.ts'
 
 type Status = 'memuat' | 'ok' | 'tidak-ada' | 'gagal'
@@ -71,6 +72,20 @@ export default function Detail() {
       })
     return () => ctrl.abort()
   }, [slug, ulang])
+
+  // Judul tab + meta description (crawler tanpa JS dilayani Pages Function); dikembalikan saat ditutup.
+  useEffect(() => {
+    if (!data) return
+    const meta = metaDetail(data, window.location.origin)
+    const tag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const semula = { title: document.title, description: tag?.content }
+    document.title = meta.title
+    if (tag) tag.content = meta.description
+    return () => {
+      document.title = semula.title
+      if (tag && semula.description !== undefined) tag.content = semula.description
+    }
+  }, [data])
 
   const hariParam = params.get('hari') ?? ''
   const hari = labelHari.some((h) => h.key === hariParam) ? hariParam : ''
