@@ -132,6 +132,28 @@ const keGalatAksi = (e: unknown): never => {
   throw e
 }
 
-export const ambilPenginapanUbah = (id: number): Promise<PenginapanUbah> => mockAmbilUbah(id).catch(keGalatAksi)
+const angka = (n: number | null | undefined) => (n == null ? '' : String(n))
+/** Detail admin sungguhan (F08) → isi form, agar tombol "Ubah" di tinjau bisa dicoba di 4a. */
+const dariDetail = async (id: number): Promise<PenginapanUbah> => {
+  const d = await ambilPenginapanAdminDetail(id)
+  return {
+    id: d.id,
+    status: d.status,
+    data: {
+      namaPj: d.contact_name ?? '',
+      whatsapp: d.whatsapp_number ?? '',
+      nama: d.name,
+      kategori: String(d.category?.id ?? ''),
+      kawasan: String(d.location?.id ?? ''),
+      deskripsi: d.description ?? '',
+      alamat: d.address ?? '',
+      mapsUrl: d.maps_url ?? '',
+      fasilitas: d.facilities.map((f) => f.key),
+      kamar: d.room_types.map((k) => ({ uid: `k-${k.id}`, nama: k.name, kapasitas: angka(k.capacity), weekday: angka(k.prices.weekday), weekend: angka(k.prices.weekend), holiday: angka(k.prices.holiday), fasilitas: k.facilities.map((f) => f.key) })),
+      setuju: false,
+    },
+  }
+}
+export const ambilPenginapanUbah = (id: number): Promise<PenginapanUbah> => mockAmbilUbah(id, dariDetail).catch(keGalatAksi)
 export const simpanPenginapan = (id: number | null, data: DrafPengajuan): Promise<{ id: number }> => mockSimpan(id, data).catch(keGalatAksi)
 export const hapusPenginapan = (id: number): Promise<void> => mockHapus(id).catch(keGalatAksi)

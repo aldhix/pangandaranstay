@@ -38,10 +38,11 @@ export class GalatMock extends Error {
   }
 }
 
-export async function mockAmbilUbah(id: number): Promise<PenginapanUbah> {
+/** Ambil dari data tiruan; id lain dimuat lewat `muatAsli` (detail admin sungguhan F08) lalu disimpan di data tiruan. */
+export async function mockAmbilUbah(id: number, muatAsli: (id: number) => Promise<Rekaman>): Promise<PenginapanUbah> {
   await jeda()
-  const r = gudang.get(id)
-  if (!r) throw new GalatMock(404, 'Penginapan tidak ditemukan.')
+  const r = gudang.get(id) ?? (await muatAsli(id))
+  gudang.set(id, r)
   return salin(r)
 }
 
