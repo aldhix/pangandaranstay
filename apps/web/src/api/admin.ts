@@ -229,3 +229,32 @@ export async function simpanPenginapan(id: number | null, data: DrafPengajuan): 
 export const hapusPenginapan = async (id: number): Promise<void> => {
   await panggil<void>(`/accommodations/${id}`, { method: 'DELETE' })
 }
+
+// ---- F12 (4a): DATA TIRUAN SEMENTARA foto penginapan/kamar. Diganti panggilan API sungguhan di 4c. ----
+export type FotoAdmin = { id: number; url: string }
+export type TargetFoto = { jenis: 'penginapan' } | { jenis: 'kamar'; id: number }
+
+const tunda = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+let idFotoTiruan = 1000
+
+/** MOCK: unggah satu foto. Nama file memuat "gagal" → meniru 422 (isi file bukan gambar). */
+export async function uploadFoto(_target: TargetFoto, file: File): Promise<FotoAdmin> {
+  await tunda(600)
+  if (/gagal/i.test(file.name)) throw new GalatAksi(422, 'Isi file bukan gambar yang valid.')
+  return { id: ++idFotoTiruan, url: URL.createObjectURL(file) }
+}
+
+/** MOCK: simpan urutan baru (daftar id). Mengembalikan daftar menurut urutan itu. */
+export async function urutkanFoto(_target: TargetFoto, daftar: FotoAdmin[], idUrut: number[]): Promise<FotoAdmin[]> {
+  await tunda(300)
+  return idUrut.map((id) => daftar.find((f) => f.id === id)).filter((f): f is FotoAdmin => f !== undefined)
+}
+
+/** MOCK: hapus foto. Penginapan terbit tidak boleh kehilangan foto terakhirnya (meniru 422). */
+export async function hapusFoto(target: TargetFoto, daftar: FotoAdmin[], id: number, statusTerbit: boolean): Promise<FotoAdmin[]> {
+  await tunda(300)
+  if (target.jenis === 'penginapan' && statusTerbit && daftar.length === 1) {
+    throw new GalatAksi(422, 'Penginapan terbit wajib punya minimal 1 foto. Tarik ke draft dulu.')
+  }
+  return daftar.filter((f) => f.id !== id)
+}

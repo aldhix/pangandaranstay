@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ambilPenginapanAdminDetail, GalatAksi, GalatSesi, hapusPenginapan, keDraft, publikasikan, tolak } from '../../api/admin.ts'
 import { ambilOpsiFilter } from '../../api/katalog.ts'
+import { PanelFoto } from '../../components/admin/PanelFoto.tsx'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogHapus } from '../../components/DialogHapus.tsx'
 import { formatTanggal } from '../../components/format.ts'
@@ -172,7 +173,7 @@ export default function Tinjau() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {kembali}
 
       <header className="space-y-1">
@@ -252,19 +253,7 @@ export default function Tinjau() {
         </dl>
       </Bagian>
 
-      <Bagian judul="Foto">
-        {data.images.length === 0 ? (
-          <p className="text-sm text-muted">Belum ada foto.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {data.images.map((url, i) => (
-              <li key={url + i}>
-                <img src={url} alt={`Foto ${i + 1} ${data.name}`} loading="lazy" className="aspect-[4/3] w-full rounded-md border object-cover" />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Bagian>
+      <PanelFoto terbit={data.status === 'published'} fotoPenginapan={data.images} kamar={data.room_types} onSesiHabis={() => navigate('/admin/login', { replace: true })} />
 
       <Bagian judul="Fasilitas">
         {data.facilities.length === 0 ? <p className="text-sm text-muted">Belum ada fasilitas.</p> : <DaftarFasilitas items={data.facilities} label="Fasilitas penginapan" />}
