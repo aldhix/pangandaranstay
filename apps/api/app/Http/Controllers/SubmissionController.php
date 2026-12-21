@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Models\Accommodation;
 use App\Models\RoomType;
+use App\Services\PhotoStorage;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
@@ -15,10 +16,9 @@ use Illuminate\Support\Str;
 class SubmissionController extends Controller
 {
     /** Disk privat: foto pengajuan tidak bisa diakses publik sebelum diterbitkan. */
-    /** Disk privat foto pengajuan (env SUBMISSIONS_DISK, bawaan local). */
-    public static function disk(): string
+    private static function disk(): string
     {
-        return (string) config('filesystems.submissions_disk', 'local');
+        return PhotoStorage::privateDisk();
     }
 
     private const SLUG_ATTEMPTS = 3;

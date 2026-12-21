@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Services\PhotoStorage;
 use Illuminate\Support\Facades\Storage;
 
 /** Path storage -> URL disk public; URL http(s) dibiarkan. */
@@ -13,7 +14,7 @@ class ImageUrl
             return null;
         }
 
-        return preg_match('#^https?://#i', $value) ? $value : Storage::disk('public')->url($value);
+        return preg_match('#^https?://#i', $value) ? $value : Storage::disk(PhotoStorage::publicDisk())->url($value);
     }
 
     /** @return list<string> */
