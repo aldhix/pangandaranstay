@@ -180,9 +180,9 @@ export default function Penginapan() {
         </div>
       ) : (
         <>
-          <div className="overflow-hidden rounded-xl border bg-surface">
+          <div className="overflow-clip rounded-xl border bg-surface">
             <table className="w-full text-sm">
-              <thead className="sticky top-14 hidden bg-surface-2 text-left text-xs text-muted md:table-header-group">
+              <thead className="sticky top-14 z-10 hidden bg-surface-2 text-left text-xs text-muted md:table-header-group">
                 <tr>
                   <th className="h-9 px-3 font-medium">Nama</th>
                   <th className="px-3 font-medium">Kategori</th>
