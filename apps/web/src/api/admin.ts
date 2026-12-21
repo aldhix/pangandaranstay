@@ -1,5 +1,7 @@
 // API admin F07 (Kontrak: docs/plans/2026-12-21-F07-login-dashboard.md). Token Bearer Sanctum, 7 hari.
 import { config } from '../config.ts'
+import { daftarMock, detailMock, GalatMock, keDraftMock, publikasikanMock, tolakMock } from '../mocks/penginapanAdmin.ts'
+import type { ParamPenginapanAdmin, PenginapanAdminDetail, ResponDaftarAdmin } from '../types/api.ts'
 
 export type StatusPenginapan = 'pending' | 'published' | 'draft' | 'rejected'
 export type JumlahStatus = { status: StatusPenginapan; label: string; total: number }
@@ -70,3 +72,29 @@ export async function ambilDashboard(signal?: AbortSignal): Promise<DashboardAdm
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return ((await res.json()) as { data: DashboardAdmin }).data
 }
+
+// F08 (4a): sementara data tiruan; 4c mengganti isi fungsi ini dengan fetch ke API (Kontrak API di plan F08).
+
+/** Aksi ditolak server (404/409/422): pesan dari API untuk ditampilkan. */
+export class GalatAksi extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function bungkus<T>(p: Promise<T>): Promise<T> {
+  try {
+    return await p
+  } catch (e) {
+    if (e instanceof GalatMock) throw new GalatAksi(e.status, e.message)
+    throw e
+  }
+}
+
+export const ambilPenginapanAdmin = (params: ParamPenginapanAdmin, _signal?: AbortSignal): Promise<ResponDaftarAdmin> => bungkus(daftarMock(params))
+export const ambilPenginapanAdminDetail = (id: number, _signal?: AbortSignal): Promise<PenginapanAdminDetail> => bungkus(detailMock(id))
+export const publikasikan = (id: number): Promise<PenginapanAdminDetail> => bungkus(publikasikanMock(id))
+export const tolak = (id: number, alasan: string): Promise<PenginapanAdminDetail> => bungkus(tolakMock(id, alasan))
+export const keDraft = (id: number): Promise<PenginapanAdminDetail> => bungkus(keDraftMock(id))

@@ -11,7 +11,7 @@ export function adaKontak(nomor: string | null, mapsUrl: string | null): boolean
 }
 
 /** Hanya URL https yang dipasang sebagai tautan Maps. */
-function mapsAman(url: string | null): url is string {
+export function mapsAman(url: string | null): url is string {
   return Boolean(url && /^https:\/\//i.test(url))
 }
 

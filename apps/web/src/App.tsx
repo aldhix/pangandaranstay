@@ -8,6 +8,8 @@ import Detail from './pages/Detail.tsx'
 const LayoutAdmin = lazy(() => import('./layouts/LayoutAdmin.tsx'))
 const Login = lazy(() => import('./pages/admin/Login.tsx'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.tsx'))
+const Penginapan = lazy(() => import('./pages/admin/Penginapan.tsx'))
+const Tinjau = lazy(() => import('./pages/admin/Tinjau.tsx'))
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
           <Route path="/admin/login" element={<Login />} />
           <Route path="/admin" element={<LayoutAdmin />}>
             <Route index element={<Dashboard />} />
+            <Route path="penginapan" element={<Penginapan />} />
+            <Route path="penginapan/:id" element={<Tinjau />} />
           </Route>
           <Route path="*" element={<Beranda />} />
         </Routes>

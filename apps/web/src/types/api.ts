@@ -106,3 +106,32 @@ export type DrafPengajuan = {
 export type FotoPilihan = { uid: string; file: File; url: string }
 export type FotoPengajuan = { penginapan: FotoPilihan[]; kamar: Record<string, FotoPilihan[]> }
 export type HasilPengajuan = { id: number }
+
+/** F08 (4a): daftar + tinjau penginapan admin. Bentuk final mengikuti Kontrak API di 4c. */
+export type StatusAdmin = 'pending' | 'published' | 'draft' | 'rejected'
+export type PenginapanAdminRingkas = {
+  id: number
+  name: string
+  slug: string
+  status: StatusAdmin
+  status_label: string
+  category: Pilihan
+  location: Pilihan
+  submitted_at: string
+  published_at: string | null
+}
+export type PenginapanAdminDetail = PenginapanAdminRingkas & {
+  description: string | null
+  address: string | null
+  maps_url: string | null
+  contact_name: string
+  whatsapp_number: string
+  facilities: OpsiItem[]
+  images: string[]
+  room_types: TipeKamar[]
+  rejection_reason: string | null
+  /** Syarat terbit yang belum terpenuhi; kosong = boleh Publikasikan. */
+  missing: string[]
+}
+export type ResponDaftarAdmin = { data: PenginapanAdminRingkas[]; meta: MetaHalaman }
+export type ParamPenginapanAdmin = { status: StatusAdmin | 'all'; search: string; category: string; location: string; page: number }
