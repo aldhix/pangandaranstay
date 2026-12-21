@@ -1,11 +1,14 @@
-import { Check, CircleUser, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { BedDouble, Check, CircleUser, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { logout, sudahLogin } from '../api/admin.ts'
 import { pilihanTema } from '../components/PilihTema.tsx'
 import { bacaTema, gantiTema, type Tema } from '../tema.ts'
 
-const menu = [{ ke: '/admin', label: 'Dashboard', Ikon: LayoutDashboard }]
+const menu = [
+  { ke: '/admin', label: 'Dashboard', Ikon: LayoutDashboard },
+  { ke: '/admin/penginapan', label: 'Penginapan', Ikon: BedDouble },
+]
 
 const KUNCI_CIUT = 'admin_sidebar_ciut'
 const kelasItemMenu = 'sentuh flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 ease-out hover:bg-surface-2'
@@ -90,7 +93,7 @@ function DaftarMenu({ ciut, onPilih }: { ciut: boolean; onPilih?: () => void }) 
         <NavLink
           key={ke}
           to={ke}
-          end
+          end={ke === '/admin'}
           onClick={onPilih}
           title={ciut ? label : undefined}
           aria-label={ciut ? label : undefined}

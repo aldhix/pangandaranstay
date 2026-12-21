@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccommodationController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\CatalogController;
@@ -17,7 +18,16 @@ Route::post('/submissions', [SubmissionController::class, 'store'])->middleware(
 // Admin (F07): token Bearer Sanctum, berlaku 7 hari.
 Route::prefix('admin')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:admin-login');
+    // Foto privat: URL bertanda tangan 60 menit, tanpa Bearer (dipakai <img>).
+    Route::get('/photos/{type}/{id}/{n}', [AccommodationController::class, 'photo'])
+        ->whereIn('type', ['accommodation', 'room'])->whereNumber(['id', 'n'])
+        ->middleware('signed')->name('admin.photo');
     Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/accommodations', [AccommodationController::class, 'index']);
+        Route::get('/accommodations/{id}', [AccommodationController::class, 'show'])->whereNumber('id');
+        Route::post('/accommodations/{id}/publish', [AccommodationController::class, 'publish'])->whereNumber('id');
+        Route::post('/accommodations/{id}/reject', [AccommodationController::class, 'reject'])->whereNumber('id');
+        Route::post('/accommodations/{id}/draft', [AccommodationController::class, 'draft'])->whereNumber('id');
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/dashboard', DashboardController::class);
     });

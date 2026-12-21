@@ -8,19 +8,11 @@ use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
-    /** Urutan tetap + label tampilan (satu sumber; web tidak menyalin). */
-    private const STATUS = [
-        Accommodation::STATUS_PENDING => 'Menunggu tinjauan',
-        Accommodation::STATUS_PUBLISHED => 'Terbit',
-        Accommodation::STATUS_DRAFT => 'Draft',
-        Accommodation::STATUS_REJECTED => 'Ditolak',
-    ];
-
     public function __invoke(): JsonResponse
     {
         $jumlah = Accommodation::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
-        $counts = collect(self::STATUS)->map(fn (string $label, string $status) => [
+        $counts = collect(Accommodation::STATUS_LABELS)->map(fn (string $label, string $status) => [
             'status' => $status,
             'label' => $label,
             'total' => (int) ($jumlah[$status] ?? 0),

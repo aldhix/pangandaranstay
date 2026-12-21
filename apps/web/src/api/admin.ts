@@ -1,5 +1,6 @@
 // API admin F07 (Kontrak: docs/plans/2026-12-21-F07-login-dashboard.md). Token Bearer Sanctum, 7 hari.
 import { config } from '../config.ts'
+import type { ParamPenginapanAdmin, PenginapanAdminDetail, ResponDaftarAdmin } from '../types/api.ts'
 
 export type StatusPenginapan = 'pending' | 'published' | 'draft' | 'rejected'
 export type JumlahStatus = { status: StatusPenginapan; label: string; total: number }
@@ -70,3 +71,55 @@ export async function ambilDashboard(signal?: AbortSignal): Promise<DashboardAdm
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return ((await res.json()) as { data: DashboardAdmin }).data
 }
+
+// F08: daftar + tinjau penginapan (Kontrak API: docs/plans/2026-12-21-F08-tinjau-pengajuan.md).
+
+/** Aksi ditolak server (404/409/422/500): pesan dari API untuk ditampilkan. */
+export class GalatAksi extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function panggil<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  const res = await fetch(`${config.apiBase}/admin${path}`, {
+    method: init.method ?? 'GET',
+    signal: init.signal,
+    headers: init.body === undefined ? kepala() : { ...kepala(), 'Content-Type': 'application/json' },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  })
+  if (res.status === 401) {
+    hapusToken()
+    throw new GalatSesi('Sesi berakhir.')
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { message?: string }
+    throw new GalatAksi(res.status, body.message ?? `HTTP ${res.status}`)
+  }
+  return res.json() as Promise<T>
+}
+
+/** Parameter query sesuai kontrak; nilai kosong tidak dikirim. */
+function queryDaftar(p: ParamPenginapanAdmin): string {
+  const q = new URLSearchParams()
+  q.set('status', p.status)
+  const cari = p.search.trim()
+  if (cari) q.set('search', cari)
+  if (p.category) q.set('category', p.category)
+  if (p.location) q.set('location', p.location)
+  q.set('page', String(p.page))
+  return q.toString()
+}
+
+export const ambilPenginapanAdmin = (params: ParamPenginapanAdmin, signal?: AbortSignal): Promise<ResponDaftarAdmin> =>
+  panggil<ResponDaftarAdmin>(`/accommodations?${queryDaftar(params)}`, { signal })
+
+const ambilDetail = async (path: string, init?: Parameters<typeof panggil>[1]) => (await panggil<{ data: PenginapanAdminDetail }>(path, init)).data
+
+export const ambilPenginapanAdminDetail = (id: number, signal?: AbortSignal): Promise<PenginapanAdminDetail> => ambilDetail(`/accommodations/${id}`, { signal })
+export const publikasikan = (id: number): Promise<PenginapanAdminDetail> => ambilDetail(`/accommodations/${id}/publish`, { method: 'POST' })
+export const tolak = (id: number, alasan: string): Promise<PenginapanAdminDetail> =>
+  ambilDetail(`/accommodations/${id}/reject`, { method: 'POST', body: { reason: alasan.trim() || null } })
+export const keDraft = (id: number): Promise<PenginapanAdminDetail> => ambilDetail(`/accommodations/${id}/draft`, { method: 'POST' })

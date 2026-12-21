@@ -1,6 +1,6 @@
 import { CircleX, FilePen, Globe, Inbox, RotateCw, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ambilDashboard, GalatSesi, type DashboardAdmin, type StatusPenginapan } from '../../api/admin.ts'
 import { formatTanggal } from '../../components/format.ts'
 import { Skeleton } from '../../components/Skeleton.tsx'
@@ -77,12 +77,17 @@ export default function Dashboard() {
               const Ikon = ikonStatus[status]
               const utama = status === 'pending'
               return (
-                <div key={status} data-testid={`jumlah-${status}`} className={`rounded-xl border bg-surface p-4 ${utama ? 'border-accent ring-1 ring-accent' : ''}`}>
+                <Link
+                  key={status}
+                  to={`/admin/penginapan?status=${status}`}
+                  data-testid={`jumlah-${status}`}
+                  className={`block rounded-xl border bg-surface p-4 transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-accent ${utama ? 'border-accent ring-1 ring-accent' : ''}`}
+                >
                   <p className={`flex items-center gap-2 text-xs ${utama ? 'font-medium text-accent' : 'text-muted'}`}>
                     <Ikon className="size-4" /> {label}
                   </p>
                   <p className="mt-2 text-2xl font-semibold tabular-nums">{total}</p>
-                </div>
+                </Link>
               )
             })}
           </section>
@@ -97,7 +102,8 @@ export default function Dashboard() {
             ) : (
               <ul className="divide-y">
                 {data.recent.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <li key={p.id}>
+                    <Link to={`/admin/penginapan/${p.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-accent">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{p.name}</p>
                       <p className="truncate text-xs text-muted">{p.location}</p>
@@ -105,6 +111,7 @@ export default function Dashboard() {
                     <time dateTime={p.submitted_at} className="shrink-0 text-xs text-muted tabular-nums">
                       {formatTanggal(p.submitted_at)}
                     </time>
+                    </Link>
                   </li>
                 ))}
               </ul>
