@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import Beranda from './pages/Beranda.tsx'
 import Daftar from './pages/Daftar.tsx'
 import Detail from './pages/Detail.tsx'
+import Tentang from './pages/Tentang.tsx'
 
 // Halaman admin dimuat terpisah agar tidak membebani halaman publik.
 const LayoutAdmin = lazy(() => import('./layouts/LayoutAdmin.tsx'))
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/" element={<Beranda />} />
           <Route path="/daftar" element={<Daftar />} />
           <Route path="/penginapan/:slug" element={<Detail />} />
+          <Route path="/tentang" element={<Tentang />} />
           <Route path="/admin/login" element={<Login />} />
           <Route path="/admin" element={<LayoutAdmin />}>
             <Route index element={<Dashboard />} />
