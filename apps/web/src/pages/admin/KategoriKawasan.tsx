@@ -1,7 +1,8 @@
 import { Inbox, Loader2, Pencil, Plus, RotateCw, Search, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { ambilAcuan, GalatAksi, GalatNama, hapusAcuan, simpanAcuan, type Acuan, type JenisAcuan } from '../../api/kategoriKawasan.ts'
+import { useNavigate, useSearchParams } from 'react-router'
+import { GalatAksi, GalatSesi } from '../../api/admin.ts'
+import { ambilAcuan, hapusAcuan, simpanAcuan, type Acuan, type JenisAcuan } from '../../api/kategoriKawasan.ts'
 import { Dialog } from '../../components/Dialog.tsx'
 import { Skeleton } from '../../components/Skeleton.tsx'
 import { Isian } from '../../components/wizard/Isian.tsx'
@@ -36,6 +37,7 @@ function SkeletonBaris() {
 type Dialognya = { jenis: 'simpan'; data?: Acuan } | { jenis: 'hapus'; data: Acuan } | null
 
 export default function KategoriKawasan() {
+  const navigate = useNavigate()
   const [query, setQuery] = useSearchParams()
   const jenis: JenisAcuan = query.get('tab') === 'locations' ? 'locations' : 'categories'
   const info = tab.find((t) => t.nilai === jenis)!
@@ -62,14 +64,16 @@ export default function KategoriKawasan() {
 
   // Balasan lama dibuang bila tab/cari berubah lebih dulu.
   useEffect(() => {
-    let batal = false
-    ambilAcuan(jenis, search)
-      .then((data) => !batal && setRespons({ kunci, data }))
-      .catch(() => !batal && setGagal(true))
-    return () => {
-      batal = true
-    }
-  }, [jenis, search, kunci])
+    const henti = new AbortController()
+    ambilAcuan(jenis, search, henti.signal)
+      .then((data) => setRespons({ kunci, data }))
+      .catch((e: unknown) => {
+        if (henti.signal.aborted) return
+        if (e instanceof GalatSesi) navigate('/admin/login', { replace: true })
+        else setGagal(true)
+      })
+    return () => henti.abort()
+  }, [jenis, search, kunci, navigate])
 
   const gantiTab = (nilai: JenisAcuan) => {
     setGagal(false)
@@ -100,7 +104,8 @@ export default function KategoriKawasan() {
       setDialog(null)
       setUlang((n) => n + 1)
     } catch (e) {
-      setGalat(e instanceof GalatNama || e instanceof GalatAksi ? e.message : 'Gagal menyimpan. Coba lagi.')
+      if (e instanceof GalatSesi) return navigate('/admin/login', { replace: true })
+      setGalat(e instanceof GalatAksi && e.status !== 500 ? e.message : 'Gagal menyimpan. Coba lagi.')
       sedangKirim.current = false
       setKirim(false)
     }

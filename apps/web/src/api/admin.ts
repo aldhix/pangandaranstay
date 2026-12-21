@@ -83,7 +83,7 @@ export class GalatAksi extends Error {
   }
 }
 
-async function panggil<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+export async function panggil<T>(path: string, init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const res = await fetch(`${config.apiBase}/admin${path}`, {
     method: init.method ?? 'GET',
     signal: init.signal,
@@ -98,6 +98,7 @@ async function panggil<T>(path: string, init: { method?: 'GET' | 'POST'; body?: 
     const body = (await res.json().catch(() => ({}))) as { message?: string }
     throw new GalatAksi(res.status, body.message ?? `HTTP ${res.status}`)
   }
+  if (res.status === 204) return undefined as T
   return res.json() as Promise<T>
 }
 
