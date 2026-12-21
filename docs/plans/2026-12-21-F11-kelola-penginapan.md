@@ -1,7 +1,7 @@
 # F11 Kelola penginapan + tipe kamar + fasilitas, draft — plan
 
 Estimasi: Claude ±120 menit · Anda ±20 menit · kuota berat · jalur fitur · PRD §4.2, §5, §6.4–6.5, §7
-Pengerjaan: subagen `frontend` (4a), `backend` + `frontend` paralel (4c) · Tahap 1 = 4a · Tahap 2 = 4b–4c + review · UI disetujui: -
+Pengerjaan: subagen `frontend` (4a), `backend` + `frontend` paralel (4c) · Tahap 1 = 4a · Tahap 2 = 4b–4c + review · UI disetujui: 842a0c8
 
 ## Layar
 - `/admin/penginapan/baru` + `/:id/ubah`: wizard 5 langkah (Info dasar · Lokasi & kontak · Fasilitas · Tipe kamar · Periksa & simpan), komponen `components/wizard` dipakai ulang, tanpa foto/Turnstile; mode ubah: langkah bisa dipilih bebas.
