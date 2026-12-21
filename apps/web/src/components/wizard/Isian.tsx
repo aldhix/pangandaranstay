@@ -34,8 +34,8 @@ type PropsIsian = {
   bantuan?: string
   wajib?: boolean
   penuh?: boolean
-  type?: 'text' | 'tel' | 'url' | 'number'
-  inputMode?: 'text' | 'numeric' | 'tel' | 'url'
+  type?: 'text' | 'tel' | 'url' | 'number' | 'email' | 'password'
+  inputMode?: 'text' | 'numeric' | 'tel' | 'url' | 'email'
   placeholder?: string
   maxLength?: number
   autoComplete?: string

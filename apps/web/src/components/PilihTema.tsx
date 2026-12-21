@@ -2,7 +2,7 @@ import { Check, Monitor, Moon, Sun } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent as KeyboardEventReact } from 'react'
 import { bacaTema, gantiTema, type Tema } from '../tema.ts'
 
-const pilihanTema: { nilai: Tema; label: string; Ikon: typeof Sun }[] = [
+export const pilihanTema: { nilai: Tema; label: string; Ikon: typeof Sun }[] = [
   { nilai: 'terang', label: 'Terang', Ikon: Sun },
   { nilai: 'gelap', label: 'Gelap', Ikon: Moon },
   { nilai: 'sistem', label: 'Sistem', Ikon: Monitor },

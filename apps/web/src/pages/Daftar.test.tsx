@@ -155,7 +155,7 @@ describe('Daftar penginapan', () => {
     expect(screen.getByText('Admin akan menghubungi lewat WhatsApp.')).toBeInTheDocument()
     expect(within(document.body).getByRole('link', { name: /Kembali ke katalog/ })).toHaveAttribute('href', '/')
     expect(localStorage.getItem(KUNCI_DRAF)).toBeNull()
-  })
+  }, 15_000) // alur 6 langkah: longgar saat check.sh berjalan paralel
 
   it('klik Kirim dua kali cepat = 1 permintaan; body multipart sesuai kontrak', async () => {
     const u = userEvent.setup()

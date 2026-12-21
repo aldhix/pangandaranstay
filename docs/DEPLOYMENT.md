@@ -22,6 +22,8 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
 | `TURNSTILE_SECRET_KEY` | api | **ya** | Laravel Cloud → Environment variables | kunci uji `1x0000000000000000000000000000000AA` (selalu lolos) atau secret widget staging | secret widget production (dashboard Cloudflare) |
 | `SUBMISSIONS_DISK` | api | tidak | Laravel Cloud → Environment variables | nama disk bucket privat (lihat langkah F05) | nama disk bucket privat |
+| `ADMIN_EMAIL` | api | tidak | Laravel Cloud → Environment variables | email admin staging | email admin production |
+| `ADMIN_PASSWORD` | api | **ya** | Laravel Cloud → Environment variables | password kuat (≥ 12 karakter) | password kuat lain (beda dari staging) |
 | `PHOTOS_PUBLIC_DISK` | api | tidak | Laravel Cloud → Environment variables | nama disk bucket publik (lihat langkah F06) | nama disk bucket publik |
 | `APP_KEY` | api | **ya** | Laravel Cloud | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | api | **ya** (password) | Laravel Cloud (database terpasang) | _(jangan ditulis)_ | _(jangan ditulis)_ |
@@ -60,3 +62,11 @@ Foto penginapan `published` dipindah otomatis ke disk publik; status lain → ke
 1. Laravel Cloud → environment → kanvas infrastruktur → **Add bucket** → tipe *Laravel Object Storage*, visibilitas **public**, *disk name* mis. `photos` → redeploy. URL publik diisi otomatis oleh Laravel Cloud.
 2. Jangan jadikan bucket publik ini *default disk*. Isi `PHOTOS_PUBLIC_DISK` = disk name tadi.
 3. Dokumentasi tidak menegaskan 2 bucket per environment → setelah redeploy, uji di staging: kirim 1 pengajuan, terbitkan (F08), buka foto di halaman detail; lalu tarik ke draft → link foto lama harus 404 (masih tampil → tunggu beberapa menit, bisa cache CDN). Gagal terbit dengan galat `NotImplemented` → minta Claude: config disk jangan berisi `visibility: public`.
+
+### Akun admin (F07): sekali per lingkungan
+1. Isi `ADMIN_EMAIL` + `ADMIN_PASSWORD` di Environment variables, lalu deploy ulang.
+2. Tab **Commands** environment → **Open console** → `php artisan db:seed --class=AdminSeeder --force`. Benar: tanpa pesan peringatan; login di `<URL web>/admin` berhasil.
+3. Seeder tidak menimpa akun yang sudah ada (ganti password menyusul di fitur Kelola).
+Sumber: https://laravel.com/cloud/docs/environments
+4. Hapus token kedaluwarsa tiap hari: klik App cluster di kanvas → nyalakan **Scheduler** → simpan + deploy ulang.
+Sumber: https://laravel.com/cloud/docs/scheduled-tasks
