@@ -1,17 +1,29 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Beranda from './pages/Beranda.tsx'
 import Daftar from './pages/Daftar.tsx'
 import Detail from './pages/Detail.tsx'
 
+// Halaman admin dimuat terpisah agar tidak membebani halaman publik.
+const LayoutAdmin = lazy(() => import('./layouts/LayoutAdmin.tsx'))
+const Login = lazy(() => import('./pages/admin/Login.tsx'))
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.tsx'))
+
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Beranda />} />
-        <Route path="/daftar" element={<Daftar />} />
-        <Route path="/penginapan/:slug" element={<Detail />} />
-        <Route path="*" element={<Beranda />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Beranda />} />
+          <Route path="/daftar" element={<Daftar />} />
+          <Route path="/penginapan/:slug" element={<Detail />} />
+          <Route path="/admin/login" element={<Login />} />
+          <Route path="/admin" element={<LayoutAdmin />}>
+            <Route index element={<Dashboard />} />
+          </Route>
+          <Route path="*" element={<Beranda />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }
