@@ -123,6 +123,11 @@ class AccommodationController extends Controller
         if (! is_string($path) || $path === '' || preg_match('#^https?://#i', $path)) {
             abort(404);
         }
+        // URL lama setelah urut/hapus menunjuk foto lain → tolak (k = key foto saat URL dibuat).
+        $k = request()->query('k');
+        if ($k !== null && $k !== AdminAccommodationResource::photoKey($path)) {
+            abort(404);
+        }
         $disk = $status === Accommodation::STATUS_PUBLISHED ? PhotoStorage::publicDisk() : PhotoStorage::privateDisk();
         if (! Storage::disk($disk)->exists($path)) {
             abort(404);

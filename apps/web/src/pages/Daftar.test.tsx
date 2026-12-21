@@ -198,7 +198,7 @@ describe('Daftar penginapan', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Daftarkan penginapan' })).toBeEnabled())
     expect(screen.getByRole('checkbox')).toBeChecked()
     expect(localStorage.getItem(KUNCI_DRAF)).not.toBeNull()
-    expect(resetTurnstile).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(resetTurnstile).toHaveBeenCalledTimes(1))
   })
 
   it('422 Turnstile: pesan server tampil, widget di-reset', async () => {
@@ -209,7 +209,7 @@ describe('Daftar penginapan', () => {
     await u.click(screen.getByRole('checkbox'))
     await u.click(screen.getByRole('button', { name: 'Daftarkan penginapan' }))
     expect(await screen.findByText('Verifikasi anti-spam gagal, coba lagi.')).toBeInTheDocument()
-    expect(resetTurnstile).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(resetTurnstile).toHaveBeenCalledTimes(1))
     expect(localStorage.getItem(KUNCI_DRAF)).not.toBeNull()
   })
 

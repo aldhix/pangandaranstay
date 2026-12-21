@@ -126,6 +126,9 @@ export type PenginapanAdminRingkas = {
   submitted_at: string
   published_at: string | null
 }
+/** F12: foto admin; key = 12 hex pertama sha1(path), stabil. Urutan pertama = utama. */
+export type FotoAdmin = { key: string; url: string }
+export type TipeKamarAdmin = TipeKamar & { photos: FotoAdmin[] }
 export type PenginapanAdminDetail = PenginapanAdminRingkas & {
   description: string | null
   address: string | null
@@ -134,7 +137,8 @@ export type PenginapanAdminDetail = PenginapanAdminRingkas & {
   whatsapp_number: string
   facilities: OpsiItem[]
   images: string[]
-  room_types: TipeKamar[]
+  photos: FotoAdmin[]
+  room_types: TipeKamarAdmin[]
   rejection_reason: string | null
   /** Syarat terbit yang belum terpenuhi; kosong = boleh Publikasikan. */
   missing: string[]

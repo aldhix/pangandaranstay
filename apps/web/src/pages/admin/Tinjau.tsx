@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ambilPenginapanAdminDetail, GalatAksi, GalatSesi, hapusPenginapan, keDraft, publikasikan, tolak } from '../../api/admin.ts'
 import { ambilOpsiFilter } from '../../api/katalog.ts'
+import { PanelFoto } from '../../components/admin/PanelFoto.tsx'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogHapus } from '../../components/DialogHapus.tsx'
 import { formatTanggal } from '../../components/format.ts'
@@ -65,6 +66,7 @@ export default function Tinjau() {
   const [kirim, setKirim] = useState(false)
   const [galat, setGalat] = useState<string | null>(null)
   const urut = useRef(0)
+  const urutSegar = useRef(0) // balasan segarkan yang lama diabaikan
   const sedang = useRef(false) // cegah klik ganda sebelum tombol sempat nonaktif
 
   useEffect(() => {
@@ -86,9 +88,22 @@ export default function Tinjau() {
     }
   }, [nomor, ulang, navigate])
 
+  // Setelah aksi foto: muat ulang detail agar "Belum lengkap", tombol Publikasikan, dan kartu kamar ikut berubah.
+  const segarkan = () => {
+    const saya = ++urutSegar.current
+    ambilPenginapanAdminDetail(nomor)
+      .then((d) => {
+        if (saya === urutSegar.current) setData(d)
+      })
+      .catch((e: unknown) => {
+        if (e instanceof GalatSesi) navigate('/admin/login', { replace: true })
+      })
+  }
+
   const jalankan = async (aksi: () => Promise<PenginapanAdminDetail>) => {
     if (sedang.current) return
     sedang.current = true
+    urutSegar.current++ // segarkan yang masih berjalan tidak boleh menimpa hasil aksi ini
     const saya = ++urut.current
     setKirim(true)
     setGalat(null)
@@ -172,7 +187,7 @@ export default function Tinjau() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {kembali}
 
       <header className="space-y-1">
@@ -252,19 +267,7 @@ export default function Tinjau() {
         </dl>
       </Bagian>
 
-      <Bagian judul="Foto">
-        {data.images.length === 0 ? (
-          <p className="text-sm text-muted">Belum ada foto.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {data.images.map((url, i) => (
-              <li key={url + i}>
-                <img src={url} alt={`Foto ${i + 1} ${data.name}`} loading="lazy" className="aspect-[4/3] w-full rounded-md border object-cover" />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Bagian>
+      <PanelFoto idPenginapan={data.id} fotoPenginapan={data.photos} kamar={data.room_types} onSesiHabis={() => navigate('/admin/login', { replace: true })} onBerubah={segarkan} />
 
       <Bagian judul="Fasilitas">
         {data.facilities.length === 0 ? <p className="text-sm text-muted">Belum ada fasilitas.</p> : <DaftarFasilitas items={data.facilities} label="Fasilitas penginapan" />}

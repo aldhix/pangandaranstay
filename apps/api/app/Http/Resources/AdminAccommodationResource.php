@@ -45,12 +45,14 @@ class AdminAccommodationResource extends JsonResource
             'whatsapp_number' => $this->whatsapp_number,
             'facilities' => AccommodationDetailResource::facilities($this->facilities, 'accommodation'),
             'images' => self::images($this->images, 'accommodation', $this->id, $terbit),
+            'photos' => self::photos($this->images, 'accommodation', $this->id, $terbit),
             'room_types' => $rooms->map(fn ($r) => [
                 'id' => $r->id,
                 'name' => $r->name,
                 'capacity' => $r->capacity,
                 'facilities' => AccommodationDetailResource::facilities($r->facilities, 'room'),
                 'images' => self::images($r->images, 'room', $r->id, $terbit),
+                'photos' => self::photos($r->images, 'room', $r->id, $terbit),
                 'prices' => [
                     'weekday' => $r->price_weekday,
                     'weekend' => $r->price_weekend,
@@ -65,20 +67,35 @@ class AdminAccommodationResource extends JsonResource
     /** @return list<string> */
     private static function images(mixed $paths, string $type, int $id, bool $terbit): array
     {
+        return array_column(self::photos($paths, $type, $id, $terbit), 'url');
+    }
+
+    /** Kunci stabil foto: 12 hex pertama sha1(path). */
+    public static function photoKey(string $path): string
+    {
+        return substr(sha1($path), 0, 12);
+    }
+
+    /** @return list<array{key: string, url: string}> urutan pertama = utama */
+    public static function photos(mixed $paths, string $type, int $id, bool $terbit): array
+    {
         if (! is_array($paths)) {
             return [];
-        }
-        if ($terbit) {
-            return ImageUrl::all($paths);
         }
         $out = [];
         foreach (array_values($paths) as $n => $path) {
             if (! is_string($path) || $path === '') {
                 continue;
             }
-            $out[] = preg_match('#^https?://#i', $path)
-                ? $path
-                : URL::temporarySignedRoute('admin.photo', now()->addMinutes(60), ['type' => $type, 'id' => $id, 'n' => $n]);
+            $isUrl = (bool) preg_match('#^https?://#i', $path);
+            $url = match (true) {
+                $isUrl => $path,
+                $terbit => ImageUrl::resolve($path),
+                default => URL::temporarySignedRoute('admin.photo', now()->addMinutes(60), ['type' => $type, 'id' => $id, 'n' => $n, 'k' => self::photoKey($path)]),
+            };
+            if ($url !== null) {
+                $out[] = ['key' => self::photoKey($path), 'url' => $url];
+            }
         }
 
         return $out;

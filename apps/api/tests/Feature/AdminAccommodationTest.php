@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Resources\AdminAccommodationResource;
 use App\Models\Accommodation;
 use App\Models\Category;
 use App\Models\Location;
@@ -254,6 +255,19 @@ class AdminAccommodationTest extends TestCase
         $this->postJson("/api/admin/accommodations/{$a->id}/publish")->assertStatus(500)
             ->assertExactJson(['message' => 'Foto gagal dipindahkan, coba lagi.']);
         $this->assertSame('pending', $a->fresh()->status);
+    }
+
+    public function test_url_foto_privat_memuat_key_dan_key_lama_404(): void
+    {
+        $a = $this->acc();
+        $path = array_values((array) $a->images)[0];
+        $benar = URL::temporarySignedRoute('admin.photo', now()->addMinutes(60), ['type' => 'accommodation', 'id' => $a->id, 'n' => 0, 'k' => AdminAccommodationResource::photoKey($path)]);
+        $salah = URL::temporarySignedRoute('admin.photo', now()->addMinutes(60), ['type' => 'accommodation', 'id' => $a->id, 'n' => 0, 'k' => 'k-lama']);
+
+        $this->get($benar)->assertOk();
+        $this->get($salah)->assertNotFound();
+        $this->masuk();
+        $this->assertStringContainsString('k='.AdminAccommodationResource::photoKey($path), $this->getJson("/api/admin/accommodations/{$a->id}")->json('data.images.0'));
     }
 
     public function test_url_foto_bertanda_tangan_200_tanpa_bearer_dan_rusak_403(): void
