@@ -24,6 +24,10 @@ Pengerjaan: sesi utama (backend saja, tanpa tampilan) · PRD: §7 Foto, §9
 2. sesi utama: `AccommodationObserver` (`updating` status ↔ published → PhotoStorage; `deleting` → purge kamar + penginapan) + Feature test; `ImageUrl` pakai disk dari config.
 3. sesi utama: `composer require league/flysystem-aws-s3-v3`, `.env.example` + `docs/DEPLOYMENT.md` (bucket publik kedua Laravel Cloud, `PHOTOS_PUBLIC_DISK`).
 
+## Catatan review (SARAN untuk F08)
+- Foto dipindah di `updating` (sebelum UPDATE): jangan bungkus ubah status dalam transaksi panjang. Hapus penginapan wajib lewat model (bukan hapus massal).
+- Upload foto/kamar baru ke penginapan `published` → langsung ke disk publik (sesuai status).
+
 ## Kontrak API
 Tidak ada endpoint baru. Perubahan perilaku:
 - `GET /api/accommodations` · `GET /api/accommodations/{slug}`: `image` (daftar) / `images[]` (detail) = URL disk publik (`PHOTOS_PUBLIC_DISK`); format JSON tidak berubah.

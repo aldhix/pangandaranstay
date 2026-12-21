@@ -6,6 +6,7 @@ use App\Exceptions\PhotoMoveException;
 use App\Models\Accommodation;
 use App\Models\RoomType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -122,5 +123,21 @@ class PhotoVisibilityTest extends TestCase
         $this->assertSame(0, RoomType::count());
         $this->assertSame([], Storage::disk('public')->allFiles());
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_hapus_dalam_transaksi_yang_dibatalkan_foto_tetap_ada(): void
+    {
+        $acc = $this->pending();
+
+        try {
+            DB::transaction(function () use ($acc) {
+                $acc->delete();
+                throw new \RuntimeException('batal');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        $this->assertNotNull(Accommodation::find($acc->id));
+        $this->assertDi('local', 'public');
     }
 }

@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Accommodation;
 use App\Services\PhotoStorage;
+use Illuminate\Support\Facades\DB;
 use WeakMap;
 
 /** Foto penginapan + kamar ikut status publikasi; dibersihkan saat penginapan dihapus. */
@@ -36,13 +37,15 @@ class AccommodationObserver
         self::$pendingPurge[$accommodation] = $this->paths($accommodation);
     }
 
-    /** Tipe kamar terhapus lewat cascade FK; fotonya dikumpulkan di deleting. */
+    /** Tipe kamar terhapus lewat cascade FK; fotonya dikumpulkan di deleting. Purge setelah commit. */
     public function deleted(Accommodation $accommodation): void
     {
-        if (self::$pendingPurge !== null && isset(self::$pendingPurge[$accommodation])) {
-            $this->photos->purge(self::$pendingPurge[$accommodation]);
-            unset(self::$pendingPurge[$accommodation]);
+        if (self::$pendingPurge === null || ! isset(self::$pendingPurge[$accommodation])) {
+            return;
         }
+        $paths = self::$pendingPurge[$accommodation];
+        unset(self::$pendingPurge[$accommodation]);
+        DB::afterCommit(fn () => $this->photos->purge($paths));
     }
 
     /** @return list<string> */

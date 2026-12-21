@@ -54,6 +54,9 @@ class PhotoStorage
      */
     private function move(iterable $paths, string $fromName, string $toName): void
     {
+        if ($fromName === $toName) {
+            throw new PhotoMoveException('SUBMISSIONS_DISK dan PHOTOS_PUBLIC_DISK tidak boleh sama.');
+        }
         $from = Storage::disk($fromName);
         $to = Storage::disk($toName);
         $copied = [];

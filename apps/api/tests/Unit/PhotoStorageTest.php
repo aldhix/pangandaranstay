@@ -80,4 +80,17 @@ class PhotoStorageTest extends TestCase
         Storage::disk('local')->assertMissing('submissions/a.jpg');
         Storage::disk('public')->assertMissing('submissions/b.jpg');
     }
+
+    public function test_disk_privat_dan_publik_sama_ditolak_tanpa_menghapus_foto(): void
+    {
+        config(['filesystems.photos_public_disk' => 'local']);
+        Storage::disk('local')->put('submissions/a.jpg', 'A');
+
+        $this->expectException(PhotoMoveException::class);
+        try {
+            $this->photos->publish(['submissions/a.jpg']);
+        } finally {
+            Storage::disk('local')->assertExists('submissions/a.jpg');
+        }
+    }
 }

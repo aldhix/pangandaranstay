@@ -59,4 +59,4 @@ Disk lokal Laravel Cloud tidak permanen (hilang saat deploy, beda tiap replika).
 Foto penginapan `published` dipindah otomatis ke disk publik; status lain → kembali ke disk privat (path sama). Sumber: https://laravel.com/cloud/docs/resources/object-storage.md
 1. Laravel Cloud → environment → kanvas infrastruktur → **Add bucket** → tipe *Laravel Object Storage*, visibilitas **public**, *disk name* mis. `photos` → redeploy. URL publik diisi otomatis oleh Laravel Cloud.
 2. Jangan jadikan bucket publik ini *default disk*. Isi `PHOTOS_PUBLIC_DISK` = disk name tadi.
-3. Dokumentasi tidak menegaskan 2 bucket per environment → setelah redeploy, uji di staging: kirim 1 pengajuan, terbitkan (F08), buka foto di halaman detail; lalu tarik ke draft → link foto lama harus 404.
+3. Dokumentasi tidak menegaskan 2 bucket per environment → setelah redeploy, uji di staging: kirim 1 pengajuan, terbitkan (F08), buka foto di halaman detail; lalu tarik ke draft → link foto lama harus 404 (masih tampil → tunggu beberapa menit, bisa cache CDN). Gagal terbit dengan galat `NotImplemented` → minta Claude: config disk jangan berisi `visibility: public`.
