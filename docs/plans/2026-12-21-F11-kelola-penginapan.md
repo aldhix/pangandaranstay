@@ -4,7 +4,7 @@ Estimasi: Claude ±120 menit · Anda ±20 menit · kuota berat · jalur fitur ·
 Pengerjaan: subagen `frontend` (4a), `backend` + `frontend` paralel (4c) · Tahap 1 = 4a · Tahap 2 = 4b–4c + review · UI disetujui: 842a0c8
 
 ## Layar
-- `/admin/penginapan/baru` + `/:id/ubah`: wizard 5 langkah (Info dasar · Lokasi & kontak · Fasilitas · Tipe kamar · Periksa & simpan), komponen `components/wizard` dipakai ulang, tanpa foto/Turnstile; mode ubah: langkah bisa dipilih bebas.
+- `/admin/penginapan/baru` + `/:id/ubah`: wizard 5 langkah (Info dasar · Lokasi & kontak · Fasilitas · Tipe kamar · Periksa & simpan); tanpa foto; mode ubah: langkah dipilih bebas.
 - `/admin/penginapan`: tombol "+ Tambah penginapan"; `/admin/penginapan/:id`: tombol "Ubah" + menu ⋮ "Hapus" (dialog konfirmasi).
 
 ## Kriteria terima
@@ -19,7 +19,7 @@ Pengerjaan: subagen `frontend` (4a), `backend` + `frontend` paralel (4c) · Taha
 - WA `0812…` → disimpan `62812…`; Maps bukan URL → 422; kapasitas 0/tarif negatif → 422.
 - 401 tanpa token; id tak ada → 404 (sebelum 422); klik ganda Simpan → 1 permintaan; pindah langkah tidak menghapus isian.
 
-Test UI: `e2e/kelola-penginapan.spec.ts` (tambah draft, ubah terbit ditolak, hapus, skeleton mode ubah).
+Test UI: `e2e/kelola-penginapan.spec.ts`.
 
 ## Task
 1. frontend (4a): `pages/admin/FormPenginapan.tsx` + data tiruan lewat `src/api/admin.ts`, tombol Tambah/Ubah/Hapus, route, test render. Tunggu `setuju`.
@@ -29,7 +29,7 @@ Test UI: `e2e/kelola-penginapan.spec.ts` (tambah draft, ubah terbit ditolak, hap
 
 ## Catatan review (SARAN, belum dikerjakan)
 - Tipe `TipeKamar`/`TarifHari` boleh null juga di katalog publik → pisahkan `TipeKamarAdmin` saat disentuh.
-- Test Daftar "422 dari server" sesekali timeout 5 dtk (lulus saat diulang).
+- Test Daftar 422 kadang timeout (lulus diulang).
 
 ## Kontrak API
 Prefix `/api/admin`, Bearer Sanctum; 401 `{ "message": "Unauthenticated." }`; 404 `{ "message": "Penginapan tidak ditemukan." }` (sebelum 422).
