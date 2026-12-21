@@ -27,4 +27,15 @@ Test UI: `e2e/kelola-penginapan.spec.ts` (tambah draft, ubah terbit ditolak, hap
 3. backend (4c): store/update/destroy di `Admin/AccommodationController`, `SaveAccommodationRequest`, sinkron tipe kamar, syarat publish setiap kamar lengkap, hapus foto storage, Feature test.
 4. frontend (4c, paralel): sambung API, hapus data tiruan, tipe di `types/api.ts`, test + e2e.
 
-## Kontrak API (ditulis setelah UI disetujui)
+## Kontrak API
+Prefix `/api/admin`, Bearer Sanctum; 401 `{ "message": "Unauthenticated." }`; 404 `{ "message": "Penginapan tidak ditemukan." }` (sebelum 422).
+Isi form = `GET /accommodations/{id}` (F08, tanpa endpoint baru); `room_types[].capacity` dan `prices.*` boleh `null` (draft).
+`POST /accommodations` → 201 · `PUT /accommodations/{id}` → 200; keduanya mengembalikan detail F08 `{ "data": { … } }`.
+Body: `{ "name": "Hotel Pasir Putih", "category_id": 1, "location_id": 1, "description": "…" | null, "address": "…" | null, "maps_url": "https://maps.app.goo.gl/abc" | null, "contact_name": "Bu Rina" | null, "whatsapp_number": "081234567890" | null, "facilities": ["wifi"], "room_types": [ { "id": 7 | null, "name": "Deluxe", "capacity": 2 | null, "price_weekday": 450000 | null, "price_weekend": 600000 | null, "price_holiday": 750000 | null, "facilities": ["ac"] } ] }`
+Aturan: name 3–150; category/location ada; description ≤ 1000; address ≤ 300; maps_url Google Maps; contact_name ≤ 100; WA dinormalkan `628…` (aturan F06); fasilitas dari `config('catalog.facilities')`; room_types 1–5, name 2–100, capacity 1–20, harga ≥ 10000. String kosong = `null`.
+POST → status `draft`, slug dari nama (unik). PUT → status + slug tetap; kamar dengan `id` milik penginapan ini diubah, tanpa `id` ditambah, yang tidak dikirim dihapus (fotonya dibersihkan); `id` milik penginapan lain → 422.
+`published` + hasil tidak lengkap (`PublishRules`) → transaksi batal, 422 `{ "message": "Belum lengkap: Tautan Google Maps. Lengkapi dulu atau tarik ke draft.", "errors": { "missing": ["Tautan Google Maps"] } }`.
+`PublishRules`: butir kamar jadi "Setiap tipe kamar lengkap (kapasitas + 3 tarif)" (min. 1 kamar dan semua lengkap); berlaku juga untuk Publikasikan.
+422 isian: `{ "message": "Link Google Maps tidak valid.", "errors": { "maps_url": ["Link Google Maps tidak valid."], "room_types.0.price_weekday": ["Tarif minimal Rp10.000."] } }` → web memetakan ke isian di langkahnya.
+`DELETE /accommodations/{id}` → 204 tanpa isi; tipe kamar ikut terhapus, semua foto (privat + publik) dibersihkan.
+Migrasi: `room_types.capacity` + 3 harga jadi nullable.
