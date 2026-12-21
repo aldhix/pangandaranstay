@@ -1,4 +1,4 @@
-import { BedDouble, Check, CircleUser, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { BedDouble, Check, Tags, CircleUser, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { logout, sudahLogin } from '../api/admin.ts'
@@ -8,6 +8,7 @@ import { bacaTema, gantiTema, type Tema } from '../tema.ts'
 const menu = [
   { ke: '/admin', label: 'Dashboard', Ikon: LayoutDashboard },
   { ke: '/admin/penginapan', label: 'Penginapan', Ikon: BedDouble },
+  { ke: '/admin/kategori-kawasan', label: 'Kategori & Kawasan', Ikon: Tags },
 ]
 
 const KUNCI_CIUT = 'admin_sidebar_ciut'

@@ -11,6 +11,7 @@ const Login = lazy(() => import('./pages/admin/Login.tsx'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.tsx'))
 const Penginapan = lazy(() => import('./pages/admin/Penginapan.tsx'))
 const Tinjau = lazy(() => import('./pages/admin/Tinjau.tsx'))
+const KategoriKawasan = lazy(() => import('./pages/admin/KategoriKawasan.tsx'))
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="penginapan" element={<Penginapan />} />
             <Route path="penginapan/:id" element={<Tinjau />} />
+            <Route path="kategori-kawasan" element={<KategoriKawasan />} />
           </Route>
           <Route path="*" element={<Beranda />} />
         </Routes>
