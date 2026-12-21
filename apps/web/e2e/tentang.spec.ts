@@ -19,5 +19,5 @@ test('footer Beranda → Tentang → tombol WhatsApp admin', async ({ page }, in
   const tombol = page.getByRole('link', { name: 'Hubungi admin via WhatsApp' })
   await expect(tombol).toHaveAttribute('href', /^https:\/\/wa\.me\/6281234567890\?text=/)
   await expect(tombol).toHaveAttribute('target', '_blank')
-  await page.screenshot({ path: `test-results/tentang-${info.project.name}.png`, fullPage: true })
+  if (info.project.name === 'hp') await page.screenshot({ path: 'e2e-screenshots/tentang-hp.jpg', type: 'jpeg', quality: 60, fullPage: true })
 })

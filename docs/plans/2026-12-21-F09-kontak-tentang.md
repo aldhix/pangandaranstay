@@ -30,3 +30,6 @@ UI disetujui: e2d7425
 
 ## Kontrak API
 Tidak ada (tanpa endpoint baru).
+
+## Catatan review (SARAN, ditunda)
+- Header publik tersalin 3× (Detail, Daftar, Tentang) → `components/KepalaPublik.tsx`; pola `useEffect` judul/deskripsi (Detail, Tentang) → hook `useMetaHalaman`.
