@@ -320,7 +320,7 @@ export default function Tinjau() {
               </>
             )}
           </MenuAksi>
-          <Link to={`/admin/penginapan/${data.id}/ubah`} className={tombolBiasa}>
+          <Link to={`/admin/penginapan/${data.id}/ubah`} aria-disabled={kirim} tabIndex={kirim ? -1 : undefined} className={`${tombolBiasa} ${kirim ? 'pointer-events-none opacity-50' : ''}`}>
             <Pencil className="size-4" aria-hidden="true" /> Ubah
           </Link>
           {(data.status === 'published' || data.status === 'rejected') && (

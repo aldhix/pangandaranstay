@@ -27,6 +27,10 @@ Test UI: `e2e/kelola-penginapan.spec.ts` (tambah draft, ubah terbit ditolak, hap
 3. backend (4c): store/update/destroy di `Admin/AccommodationController`, `SaveAccommodationRequest`, sinkron tipe kamar, syarat publish setiap kamar lengkap, hapus foto storage, Feature test.
 4. frontend (4c, paralel): sambung API, hapus data tiruan, tipe di `types/api.ts`, test + e2e.
 
+## Catatan review (SARAN, belum dikerjakan)
+- Tipe `TipeKamar`/`TarifHari` boleh null juga di katalog publik → pisahkan `TipeKamarAdmin` saat disentuh.
+- Test Daftar "422 dari server" sesekali timeout 5 dtk (lulus saat diulang).
+
 ## Kontrak API
 Prefix `/api/admin`, Bearer Sanctum; 401 `{ "message": "Unauthenticated." }`; 404 `{ "message": "Penginapan tidak ditemukan." }` (sebelum 422).
 Isi form = `GET /accommodations/{id}` (F08, tanpa endpoint baru); `room_types[].capacity` dan `prices.*` boleh `null` (draft).

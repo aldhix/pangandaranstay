@@ -193,9 +193,9 @@ const KUNCI_FORM: Record<string, string> = {
   contact_name: 'namaPj',
   whatsapp_number: 'whatsapp',
 }
-const KUNCI_KAMAR: Record<string, string> = { name: 'nama', capacity: 'kapasitas', price_weekday: 'weekday', price_weekend: 'weekend', price_holiday: 'holiday', facilities: 'fasilitas', id: 'nama' }
+const KUNCI_KAMAR: Record<string, string> = { name: 'nama', capacity: 'kapasitas', price_weekday: 'weekday', price_weekend: 'weekend', price_holiday: 'holiday', id: 'nama' }
 
-/** Kunci galat API → kunci galat form. Kunci tak dikenal (mis. `missing`) dibuang. */
+/** Kunci galat API → kunci galat form. Kunci tak dikenal (mis. `missing`, fasilitas: chip tanpa pesan galat) cukup tampil dekat Simpan. */
 export function petakanGalat(errors: Record<string, string[]>, kamar: KamarDraf[]): Record<string, string> {
   const hasil: Record<string, string> = {}
   for (const [kunci, pesan] of Object.entries(errors)) {
@@ -206,8 +206,6 @@ export function petakanGalat(errors: Record<string, string[]>, kamar: KamarDraf[
       const k = kamar[Number(m[1])]
       const isian = m[2] ? KUNCI_KAMAR[m[2]] : 'nama'
       if (k && isian) hasil[`kamar.${k.uid}.${isian}`] ??= tujuan
-    } else if (kunci === 'facilities' || kunci.startsWith('facilities.')) {
-      hasil.fasilitas ??= tujuan
     } else if (KUNCI_FORM[kunci]) {
       hasil[KUNCI_FORM[kunci]] ??= tujuan
     }
