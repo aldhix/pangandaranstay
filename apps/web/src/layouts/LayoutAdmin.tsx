@@ -1,16 +1,11 @@
-import { Check, CircleUser, LayoutDashboard, LogOut, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-react'
+import { Check, CircleUser, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { logout, sudahLogin } from '../api/admin.ts'
+import { pilihanTema } from '../components/PilihTema.tsx'
 import { bacaTema, gantiTema, type Tema } from '../tema.ts'
 
 const menu = [{ ke: '/admin', label: 'Dashboard', Ikon: LayoutDashboard }]
-
-const pilihanTema: { nilai: Tema; label: string; Ikon: typeof Sun }[] = [
-  { nilai: 'terang', label: 'Terang', Ikon: Sun },
-  { nilai: 'gelap', label: 'Gelap', Ikon: Moon },
-  { nilai: 'sistem', label: 'Sistem', Ikon: Monitor },
-]
 
 const KUNCI_CIUT = 'admin_sidebar_ciut'
 const kelasItemMenu = 'sentuh flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 ease-out hover:bg-surface-2'
@@ -116,6 +111,20 @@ function DaftarMenu({ ciut, onPilih }: { ciut: boolean; onPilih?: () => void }) 
 export default function LayoutAdmin() {
   const [ciut, setCiut] = useState(() => localStorage.getItem(KUNCI_CIUT) === '1')
   const [drawer, setDrawer] = useState(false)
+  const tombolDrawer = useRef<HTMLButtonElement>(null)
+  const tutupDrawer = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!drawer) return
+    tutupDrawer.current?.focus()
+    const tombol = tombolDrawer.current
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('keydown', esc)
+      tombol?.focus()
+    }
+  }, [drawer])
 
   if (!sudahLogin()) return <Navigate to="/admin/login" replace />
 
@@ -130,6 +139,7 @@ export default function LayoutAdmin() {
     <div className="flex min-h-dvh flex-col bg-bg">
       <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-surface px-3">
         <button
+          ref={tombolDrawer}
           type="button"
           title="Buka menu"
           aria-label="Buka menu"
@@ -143,7 +153,7 @@ export default function LayoutAdmin() {
           title={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}
           aria-label={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}
           onClick={ubahCiut}
-          className="hidden size-8 items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-fg md:inline-flex"
+          className="sentuh hidden size-8 items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-fg md:inline-flex"
         >
           {ciut ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
         </button>
@@ -164,10 +174,11 @@ export default function LayoutAdmin() {
         {drawer && (
           <div className="fixed inset-0 z-40 md:hidden">
             <button type="button" aria-label="Tutup menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-fg/30" />
-            <aside className="relative flex h-full w-64 flex-col bg-surface shadow-lg">
+            <aside role="dialog" aria-modal="true" aria-label="Menu" className="relative flex h-full w-64 flex-col bg-surface shadow-lg">
               <div className="flex h-14 items-center justify-between border-b px-3">
                 <span className="text-sm font-semibold">Menu</span>
                 <button
+                  ref={tutupDrawer}
                   type="button"
                   title="Tutup menu"
                   aria-label="Tutup menu"

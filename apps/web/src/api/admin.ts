@@ -50,10 +50,12 @@ export async function login(email: string, password: string): Promise<void> {
   localStorage.setItem(KUNCI_KEDALUWARSA, expires_at)
 }
 
-/** Cabut token di server; token lokal selalu dihapus walau server gagal. */
+/** Cabut token di server; token lokal selalu dihapus. Gagal jaringan diabaikan (token server habis sendiri dalam 7 hari). */
 export async function logout(): Promise<void> {
   try {
     await fetch(`${config.apiBase}/admin/logout`, { method: 'POST', headers: kepala() })
+  } catch {
+    // abaikan
   } finally {
     hapusToken()
   }

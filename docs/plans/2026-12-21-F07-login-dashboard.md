@@ -46,3 +46,7 @@ UI disetujui: 7d0d4a5
 `GET /api/admin/dashboard` · Bearer · 200 `{ "data": { "counts": [ { "status": "pending", "label": "Menunggu tinjauan", "total": 3 }, { "status": "published", "label": "Terbit", "total": 24 }, { "status": "draft", "label": "Draft", "total": 2 }, { "status": "rejected", "label": "Ditolak", "total": 1 } ], "recent": [ { "id": 31, "name": "Homestay Pondok Bambu", "location": "Batu Karas", "submitted_at": "2026-12-21T02:15:00Z" } ] } }`
 `counts` selalu 4, urutan tetap; `recent` = maks. 5 pending terbaru (`created_at` menurun).
 401 (semua endpoint Bearer) `{ "message": "Unauthenticated." }` → web hapus token + ke `/admin/login`.
+
+## Catatan review (SARAN, belum dikerjakan)
+- Drawer HP: belum kunci fokus (Tab bisa keluar drawer); Escape + fokus awal/kembali sudah. Jadikan komponen drawer bersama dengan PanelFilter saat menu admin bertambah.
+- Token di `localStorage`: tambah CSP `script-src 'self'` di `public/_headers` (Cloudflare Pages) di fitur berikutnya.

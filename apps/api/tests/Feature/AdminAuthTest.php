@@ -50,6 +50,14 @@ class AdminAuthTest extends TestCase
             ->assertExactJson(['message' => 'Isi email dan password.', 'errors' => ['email' => ['Isi email dan password.']]]);
     }
 
+    public function test_isian_berupa_array_atau_terlalu_panjang_422_bukan_500(): void
+    {
+        $pesan = ['message' => 'Isi email dan password.', 'errors' => ['email' => ['Isi email dan password.']]];
+        $this->postJson('/api/admin/login', ['email' => ['a'], 'password' => 'x'])->assertStatus(422)->assertExactJson($pesan);
+        $this->postJson('/api/admin/login', ['email' => 'a@b.id', 'password' => ['x']])->assertStatus(422)->assertExactJson($pesan);
+        $this->postJson('/api/admin/login', ['email' => str_repeat('a', 256), 'password' => 'x'])->assertStatus(422)->assertExactJson($pesan);
+    }
+
     public function test_login_gagal_lebih_dari_5_kali_per_menit_429(): void
     {
         $this->admin();

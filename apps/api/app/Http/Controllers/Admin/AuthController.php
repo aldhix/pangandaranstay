@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,17 +15,12 @@ class AuthController extends Controller
 {
     private const MASA_TOKEN_HARI = 7;
 
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $email = strtolower(trim((string) $request->input('email')));
-        $password = (string) $request->input('password');
-
-        if ($email === '' || $password === '') {
-            throw ValidationException::withMessages(['email' => 'Isi email dan password.']);
-        }
-
-        $user = User::where('email', $email)->first();
-        if (! $user || ! Hash::check($password, $user->password)) {
+        $user = User::where('email', $request->emailBersih())->first();
+        // Hash tetap dicek walau email tak terdaftar: lama respons tidak membocorkan email admin.
+        $cocok = Hash::check($request->string('password')->value(), $user?->password ?? self::hashTiruan());
+        if (! $user || ! $cocok) {
             throw ValidationException::withMessages(['email' => 'Email atau password salah.']);
         }
 
@@ -35,6 +31,13 @@ class AuthController extends Controller
             'token' => $token->plainTextToken,
             'expires_at' => $kedaluwarsa->toIso8601ZuluString(),
         ]);
+    }
+
+    private static function hashTiruan(): string
+    {
+        static $hash = null;
+
+        return $hash ??= Hash::make('tiruan-pembanding-waktu');
     }
 
     public function logout(Request $request): Response
