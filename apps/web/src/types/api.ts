@@ -2,6 +2,9 @@
 export type Health = { status: 'ok' }
 
 export type Pilihan = { id: number; name: string }
+/** F10 admin kategori/kawasan. */
+export type JenisAcuan = 'categories' | 'locations'
+export type Acuan = Pilihan & { accommodations_count: number }
 
 export type Penginapan = {
   id: number

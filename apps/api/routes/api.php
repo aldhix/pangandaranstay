@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AccommodationController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ReferenceController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\SubmissionController;
 use Illuminate\Support\Facades\Route;
@@ -30,5 +31,12 @@ Route::prefix('admin')->group(function () {
         Route::post('/accommodations/{id}/draft', [AccommodationController::class, 'draft'])->whereNumber('id');
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/dashboard', DashboardController::class);
+        // F10: kategori dan kawasan.
+        Route::whereIn('type', ['categories', 'locations'])->group(function () {
+            Route::get('/{type}', [ReferenceController::class, 'index']);
+            Route::post('/{type}', [ReferenceController::class, 'store']);
+            Route::put('/{type}/{id}', [ReferenceController::class, 'update'])->whereNumber('id');
+            Route::delete('/{type}/{id}', [ReferenceController::class, 'destroy'])->whereNumber('id');
+        });
     });
 });
