@@ -147,6 +147,14 @@ describe('Daftar penginapan admin', () => {
   })
 })
 
+describe('Tambah penginapan', () => {
+  it('tombol + Tambah penginapan di daftar menuju form baru', async () => {
+    buka('/admin/penginapan')
+    await screen.findByText('Homestay Pondok Bambu')
+    expect(screen.getByRole('link', { name: 'Tambah penginapan' })).toHaveAttribute('href', '/admin/penginapan/baru')
+  })
+})
+
 describe('Tinjau penginapan admin', () => {
   const tombol = (nama: string) => screen.queryByRole('button', { name: nama })
   const tunggu = async (id: number, nama: string) => {
@@ -154,11 +162,20 @@ describe('Tinjau penginapan admin', () => {
     await screen.findByRole('heading', { name: nama })
   }
   const aksi = () => panggilan.filter((p) => p.method === 'POST')
+  // Tolak dan Hapus ada di menu ⋮ (maks. 2 tombol aksi).
+  const itemMenu = async (user: ReturnType<typeof userEvent.setup>, nama: string) => {
+    await user.click(screen.getByRole('button', { name: 'Aksi lain' }))
+    return screen.getByRole('menuitem', { name: nama })
+  }
+  const adaItemMenu = async (nama: string) => {
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Aksi lain' }))
+    return screen.queryByRole('menuitem', { name: nama }) !== null
+  }
 
   it('pending: Publikasikan + Tolak', async () => {
     await tunggu(31, 'Homestay Pondok Bambu')
     expect(tombol('Publikasikan')).toBeEnabled()
-    expect(tombol('Tolak')).toBeInTheDocument()
+    expect(await adaItemMenu('Tolak')).toBe(true)
     expect(tombol('Tarik ke draft')).not.toBeInTheDocument()
     expect(tombol('Pindah ke draft')).not.toBeInTheDocument()
   })
@@ -167,13 +184,13 @@ describe('Tinjau penginapan admin', () => {
     await tunggu(26, 'Hotel Pasir Putih')
     expect(tombol('Tarik ke draft')).toBeInTheDocument()
     expect(tombol('Publikasikan')).not.toBeInTheDocument()
-    expect(tombol('Tolak')).not.toBeInTheDocument()
+    expect(await adaItemMenu('Tolak')).toBe(false)
   })
 
   it('draft: hanya Publikasikan', async () => {
     await tunggu(20, 'Hotel Pasir Putih')
     expect(tombol('Publikasikan')).toBeInTheDocument()
-    expect(tombol('Tolak')).not.toBeInTheDocument()
+    expect(await adaItemMenu('Tolak')).toBe(false)
     expect(tombol('Tarik ke draft')).not.toBeInTheDocument()
   })
 
@@ -191,16 +208,36 @@ describe('Tinjau penginapan admin', () => {
     expect(screen.getByText('Tautan Google Maps')).toBeInTheDocument()
   })
 
+  it('Ubah menuju form ubah; Hapus ada di menu ⋮ bukan tombol', async () => {
+    await tunggu(26, 'Hotel Pasir Putih')
+    expect(screen.getByRole('link', { name: 'Ubah' })).toHaveAttribute('href', '/admin/penginapan/26/ubah')
+    expect(tombol('Hapus')).not.toBeInTheDocument()
+    expect(await adaItemMenu('Hapus')).toBe(true)
+  })
+
+  it('Hapus: Batal menutup dialog; konfirmasi kembali ke daftar', async () => {
+    const u = userEvent.setup()
+    await tunggu(26, 'Hotel Pasir Putih')
+    await u.click(await itemMenu(u, 'Hapus'))
+    const dialog = screen.getByRole('dialog', { name: 'Hapus penginapan?' })
+    await u.click(within(dialog).getByRole('button', { name: 'Batal' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await u.click(await itemMenu(u, 'Hapus'))
+    await u.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Hapus' }))
+    expect(await screen.findByRole('heading', { name: 'Penginapan' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/admin/penginapan')
+  })
+
   it('Tolak: Batal menutup dan isi tetap; Tolak memanggil /reject dengan {reason}', async () => {
     const user = userEvent.setup()
     jawab = (p) => (p.url.pathname.endsWith('/31/reject') ? { body: { data: detailDitolakKontrak } } : undefined)
     await tunggu(31, 'Homestay Pondok Bambu')
-    await user.click(tombol('Tolak')!)
+    await user.click(await itemMenu(user, 'Tolak'))
     const dialog = screen.getByRole('dialog', { name: 'Tolak pengajuan' })
     await user.type(within(dialog).getByLabelText(/Alasan penolakan/), 'Foto buram')
     await user.click(within(dialog).getByRole('button', { name: 'Batal' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await user.click(tombol('Tolak')!)
+    await user.click(await itemMenu(user, 'Tolak'))
     const lagi = screen.getByRole('dialog', { name: 'Tolak pengajuan' })
     expect(within(lagi).getByLabelText(/Alasan penolakan/)).toHaveValue('Foto buram')
     await user.click(within(lagi).getByRole('button', { name: 'Tolak' }))
@@ -216,7 +253,7 @@ describe('Tinjau penginapan admin', () => {
     const user = userEvent.setup()
     jawab = (p) => (p.url.pathname.endsWith('/reject') ? { body: { data: { ...detailDitolakKontrak, rejection_reason: null } } } : undefined)
     await tunggu(31, 'Homestay Pondok Bambu')
-    await user.click(tombol('Tolak')!)
+    await user.click(await itemMenu(user, 'Tolak'))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Tolak' }))
     await screen.findByText('Ditolak', { selector: 'span' })
     expect(aksi()[0].body).toEqual({ reason: null })
@@ -226,7 +263,7 @@ describe('Tinjau penginapan admin', () => {
     const user = userEvent.setup()
     jawab = (p) => (p.url.pathname.endsWith('/reject') ? { status: 422, body: galatAlasanKontrak } : undefined)
     await tunggu(31, 'Homestay Pondok Bambu')
-    await user.click(tombol('Tolak')!)
+    await user.click(await itemMenu(user, 'Tolak'))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Tolak' }))
     expect(await screen.findByText('Alasan maksimal 500 karakter.')).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toBeInTheDocument()

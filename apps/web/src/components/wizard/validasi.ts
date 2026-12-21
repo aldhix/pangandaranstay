@@ -4,7 +4,7 @@ export type Galat = Record<string, string>
 
 export const normalWa = (s: string) => s.replace(/[\s-]/g, '').replace(/^\+/, '')
 export const waValid = (s: string) => /^(0|62)8\d{7,11}$/.test(normalWa(s))
-const mapsValid = (s: string) => {
+export const mapsValid = (s: string) => {
   try {
     const u = new URL(s.trim())
     // Sama dengan aturan server (StoreSubmissionRequest): hanya https + host Google.
@@ -13,7 +13,7 @@ const mapsValid = (s: string) => {
     return false
   }
 }
-const angka = (s: string) => (s.trim() === '' ? NaN : Number(s))
+export const angka = (s: string) => (s.trim() === '' ? NaN : Number(s))
 
 export function galatKamar(k: KamarDraf): Galat {
   const g: Galat = {}
@@ -47,6 +47,33 @@ export function galatLangkah(langkah: number, d: DrafPengajuan, foto: FotoPengaj
     for (const k of d.kamar) for (const [f, v] of Object.entries(galatKamar(k))) g[`kamar.${k.uid}.${f}`] = v
   } else if (langkah === 6) {
     if (!d.setuju) g.setuju = 'Centang persetujuan sebelum mengirim.'
+  }
+  return g
+}
+
+/**
+ * Galat form admin (langkah 1-5: info, lokasi & kontak, fasilitas, kamar, periksa).
+ * Draft boleh belum lengkap: hanya nama, kategori, kawasan (dan nama tipe kamar) wajib;
+ * format WA/Maps/angka dicek bila diisi.
+ */
+export function galatLangkahAdmin(langkah: number, d: DrafPengajuan): Galat {
+  const g: Galat = {}
+  if (langkah === 1) {
+    if (d.nama.trim().length < 3) g.nama = 'Nama penginapan wajib diisi (minimal 3 huruf).'
+    if (!d.kategori) g.kategori = 'Pilih kategori.'
+    if (!d.kawasan) g.kawasan = 'Pilih kawasan.'
+  } else if (langkah === 2) {
+    if (d.whatsapp.trim() !== '' && !waValid(d.whatsapp)) g.whatsapp = 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.'
+    if (d.mapsUrl.trim() !== '' && !mapsValid(d.mapsUrl)) g.mapsUrl = 'Tempel link Google Maps yang valid.'
+  } else if (langkah === 4) {
+    for (const k of d.kamar) {
+      const p = `kamar.${k.uid}.`
+      if (k.nama.trim().length < 2) g[`${p}nama`] = 'Nama tipe kamar wajib diisi.'
+      if (k.kapasitas.trim() !== '' && !(Number.isInteger(angka(k.kapasitas)) && angka(k.kapasitas) >= 1 && angka(k.kapasitas) <= 20)) g[`${p}kapasitas`] = 'Kapasitas 1 sampai 20 orang.'
+      for (const h of ['weekday', 'weekend', 'holiday'] as const) {
+        if (k[h].trim() !== '' && !(Number.isInteger(angka(k[h])) && angka(k[h]) >= 0)) g[`${p}${h}`] = 'Isi tarif dengan angka (tanpa titik atau minus).'
+      }
+    }
   }
   return g
 }

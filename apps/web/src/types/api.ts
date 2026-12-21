@@ -138,3 +138,6 @@ export type PenginapanAdminDetail = PenginapanAdminRingkas & {
 }
 export type ResponDaftarAdmin = { data: PenginapanAdminRingkas[]; meta: MetaHalaman }
 export type ParamPenginapanAdmin = { status: StatusAdmin | 'all'; search: string; category: string; location: string; page: number }
+
+/** F11 (4a, sementara): isi form ubah penginapan. Bentuk final mengikuti Kontrak API di 4c. */
+export type PenginapanUbah = { id: number; status: StatusAdmin; data: DrafPengajuan }

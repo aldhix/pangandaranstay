@@ -11,6 +11,7 @@ const Login = lazy(() => import('./pages/admin/Login.tsx'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.tsx'))
 const Penginapan = lazy(() => import('./pages/admin/Penginapan.tsx'))
 const Tinjau = lazy(() => import('./pages/admin/Tinjau.tsx'))
+const FormPenginapan = lazy(() => import('./pages/admin/FormPenginapan.tsx'))
 const KategoriKawasan = lazy(() => import('./pages/admin/KategoriKawasan.tsx'))
 
 export default function App() {
@@ -26,7 +27,9 @@ export default function App() {
           <Route path="/admin" element={<LayoutAdmin />}>
             <Route index element={<Dashboard />} />
             <Route path="penginapan" element={<Penginapan />} />
+            <Route path="penginapan/baru" element={<FormPenginapan />} />
             <Route path="penginapan/:id" element={<Tinjau />} />
+            <Route path="penginapan/:id/ubah" element={<FormPenginapan />} />
             <Route path="kategori-kawasan" element={<KategoriKawasan />} />
           </Route>
           <Route path="*" element={<Beranda />} />

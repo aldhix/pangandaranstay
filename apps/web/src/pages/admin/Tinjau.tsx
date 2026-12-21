@@ -1,13 +1,15 @@
-import { ArrowLeft, Ban, CircleCheck, FileEdit, Loader2, MapPin, MessageCircle, RotateCw, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Ban, CircleCheck, FileEdit, Loader2, MapPin, MessageCircle, Pencil, RotateCw, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ambilPenginapanAdminDetail, GalatAksi, GalatSesi, keDraft, publikasikan, tolak } from '../../api/admin.ts'
+import { ambilPenginapanAdminDetail, GalatAksi, GalatSesi, hapusPenginapan, keDraft, publikasikan, tolak } from '../../api/admin.ts'
 import { ambilOpsiFilter } from '../../api/katalog.ts'
 import { Dialog } from '../../components/Dialog.tsx'
+import { DialogHapus } from '../../components/DialogHapus.tsx'
 import { formatTanggal } from '../../components/format.ts'
 import { KartuKamar } from '../../components/KartuKamar.tsx'
 import { DaftarFasilitas } from '../../components/LabelFasilitas.tsx'
 import { LabelStatus } from '../../components/LabelStatus.tsx'
+import { ItemMenu, MenuAksi } from '../../components/MenuAksi.tsx'
 import { Skeleton } from '../../components/Skeleton.tsx'
 import { mapsAman } from '../../components/TombolKontak.tsx'
 import { AreaIsian } from '../../components/wizard/Isian.tsx'
@@ -47,7 +49,7 @@ function Spinner() {
   return <Loader2 className="size-4 animate-spin" aria-hidden="true" />
 }
 
-type JenisDialog = 'tolak' | 'draft' | null
+type JenisDialog = 'tolak' | 'draft' | 'hapus' | null
 
 export default function Tinjau() {
   const { id } = useParams()
@@ -291,12 +293,36 @@ export default function Tinjau() {
             {galat}
           </p>
         )}
+        {/* Maks. 2 tombol: aksi status utama + Ubah; sisanya (Tolak, Hapus) di menu ⋮. */}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {data.status === 'pending' && (
-            <button type="button" onClick={() => setDialog('tolak')} disabled={kirim} className={tombolBiasa}>
-              <Ban className="size-4" aria-hidden="true" /> Tolak
-            </button>
-          )}
+          <MenuAksi disabled={kirim}>
+            {(tutupMenu) => (
+              <>
+                {data.status === 'pending' && (
+                  <ItemMenu
+                    onClick={() => {
+                      tutupMenu()
+                      setDialog('tolak')
+                    }}
+                  >
+                    <Ban className="size-4" aria-hidden="true" /> Tolak
+                  </ItemMenu>
+                )}
+                <ItemMenu
+                  bahaya
+                  onClick={() => {
+                    tutupMenu()
+                    setDialog('hapus')
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden="true" /> Hapus
+                </ItemMenu>
+              </>
+            )}
+          </MenuAksi>
+          <Link to={`/admin/penginapan/${data.id}/ubah`} className={tombolBiasa}>
+            <Pencil className="size-4" aria-hidden="true" /> Ubah
+          </Link>
           {(data.status === 'published' || data.status === 'rejected') && (
             <button type="button" onClick={() => setDialog('draft')} disabled={kirim} className={tombolBiasa}>
               <FileEdit className="size-4" aria-hidden="true" /> {data.status === 'published' ? 'Tarik ke draft' : 'Pindah ke draft'}
@@ -330,6 +356,10 @@ export default function Tinjau() {
             </button>
           </div>
         </Dialog>
+      )}
+
+      {dialog === 'hapus' && (
+        <DialogHapus nama={data.name} onHapus={() => hapusPenginapan(data.id)} onTutup={tutup} onSelesai={() => navigate('/admin/penginapan')} onSesiHabis={() => navigate('/admin/login', { replace: true })} />
       )}
 
       {dialog === 'draft' && (

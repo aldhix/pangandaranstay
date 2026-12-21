@@ -1,6 +1,7 @@
 // API admin F07 (Kontrak: docs/plans/2026-12-21-F07-login-dashboard.md). Token Bearer Sanctum, 7 hari.
 import { config } from '../config.ts'
-import type { ParamPenginapanAdmin, PenginapanAdminDetail, ResponDaftarAdmin } from '../types/api.ts'
+import { GalatMock, mockAmbilUbah, mockHapus, mockSimpan } from '../mocks/penginapanForm.ts'
+import type { DrafPengajuan, ParamPenginapanAdmin, PenginapanAdminDetail, PenginapanUbah, ResponDaftarAdmin } from '../types/api.ts'
 
 export type StatusPenginapan = 'pending' | 'published' | 'draft' | 'rejected'
 export type JumlahStatus = { status: StatusPenginapan; label: string; total: number }
@@ -124,3 +125,13 @@ export const publikasikan = (id: number): Promise<PenginapanAdminDetail> => ambi
 export const tolak = (id: number, alasan: string): Promise<PenginapanAdminDetail> =>
   ambilDetail(`/accommodations/${id}/reject`, { method: 'POST', body: { reason: alasan.trim() || null } })
 export const keDraft = (id: number): Promise<PenginapanAdminDetail> => ambilDetail(`/accommodations/${id}/draft`, { method: 'POST' })
+
+// F11 (4a): kelola penginapan. MOCK SEMENTARA F11 4a: memakai data tiruan; 4c mengganti isinya dengan API sesuai Kontrak.
+const keGalatAksi = (e: unknown): never => {
+  if (e instanceof GalatMock) throw new GalatAksi(e.status, e.message)
+  throw e
+}
+
+export const ambilPenginapanUbah = (id: number): Promise<PenginapanUbah> => mockAmbilUbah(id).catch(keGalatAksi)
+export const simpanPenginapan = (id: number | null, data: DrafPengajuan): Promise<{ id: number }> => mockSimpan(id, data).catch(keGalatAksi)
+export const hapusPenginapan = (id: number): Promise<void> => mockHapus(id).catch(keGalatAksi)
