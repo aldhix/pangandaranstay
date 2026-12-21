@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { GalatServer, GalatValidasi, kirimPengajuan } from '../api/pengajuan.ts'
 import { ambilOpsiFilter } from '../api/katalog.ts'
+import { FooterPublik } from '../components/FooterPublik.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { Skeleton } from '../components/Skeleton.tsx'
 import { JUMLAH_LANGKAH, KerangkaWizard } from '../components/wizard/KerangkaWizard.tsx'
@@ -199,9 +200,9 @@ export default function Daftar() {
 
   if (sukses) {
     return (
-      <div className="min-h-dvh">
+      <div className="flex min-h-dvh flex-col">
         <Kepala />
-        <main className="mx-auto max-w-xl space-y-4 px-4 py-12 text-center">
+        <main className="mx-auto w-full max-w-xl flex-1 space-y-4 px-4 py-12 text-center">
           <CircleCheck className="mx-auto size-10 text-success" aria-hidden="true" />
           <h1 className="text-lg font-semibold">Pengajuan terkirim</h1>
           <p className="text-muted">Admin akan menghubungi lewat WhatsApp.</p>
@@ -210,14 +211,15 @@ export default function Daftar() {
             Kembali ke katalog
           </Link>
         </main>
+        <FooterPublik />
       </div>
     )
   }
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <Kepala />
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <h1 className="mb-4 text-lg font-semibold">Daftarkan penginapan</h1>
         {opsiGagal ? (
           <div role="alert" className="space-y-3 rounded-lg border p-4">
@@ -249,6 +251,7 @@ export default function Daftar() {
           </KerangkaWizard>
         )}
       </main>
+      <FooterPublik />
     </div>
   )
 }

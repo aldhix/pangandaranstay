@@ -6,6 +6,7 @@ import { formatRupiah, formatTanggal } from '../components/format.ts'
 import { Galeri } from '../components/Galeri.tsx'
 import { KartuKamar } from '../components/KartuKamar.tsx'
 import { DaftarFasilitas } from '../components/LabelFasilitas.tsx'
+import { FooterPublik } from '../components/FooterPublik.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { Skeleton } from '../components/Skeleton.tsx'
 import { TombolDaftar } from '../components/TombolDaftar.tsx'
@@ -111,9 +112,9 @@ export default function Detail() {
   )
 
   return (
-    <div className="min-h-dvh pb-20 lg:pb-0">
+    <div className="flex min-h-dvh flex-col pb-20 lg:pb-0">
       <Kepala />
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-3">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-3">
         {status !== 'tidak-ada' && <div className="mb-3 -ml-2">{tombolKembali}</div>}
 
         {status === 'memuat' && <SkeletonDetail />}
@@ -210,6 +211,7 @@ export default function Detail() {
           </div>
         )}
       </main>
+      <FooterPublik />
     </div>
   )
 }

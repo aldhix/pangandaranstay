@@ -5,6 +5,7 @@ import { KartuPenginapan } from '../components/KartuPenginapan.tsx'
 import { PanelFilter, hitungFilterAktif } from '../components/PanelFilter.tsx'
 import { TombolDaftar } from '../components/TombolDaftar.tsx'
 import { Pilih } from '../components/Pilih.tsx'
+import { FooterPublik } from '../components/FooterPublik.tsx'
 import { PilihTema } from '../components/PilihTema.tsx'
 import { SkeletonKartu } from '../components/Skeleton.tsx'
 import { saringDenganOpsi, useFilterUrl } from '../hooks/useFilterUrl.ts'
@@ -135,7 +136,7 @@ export default function Beranda() {
   const adaLagi = meta !== null && meta.current_page < meta.last_page
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <header className="bg-surface">
         <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 md:h-16 md:py-0 md:grid-cols-[1fr_minmax(0,28rem)_1fr]">
           <span className="flex items-center gap-2 text-base font-semibold">
@@ -221,7 +222,7 @@ export default function Beranda() {
         hitung={hitungKatalog}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-6">
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Temukan penginapan terbaik untuk liburanmu.</h1>
           <p className="mt-1 h-4 text-xs text-muted" role="status">
@@ -287,6 +288,7 @@ export default function Beranda() {
           </>
         )}
       </main>
+      <FooterPublik />
     </div>
   )
 }

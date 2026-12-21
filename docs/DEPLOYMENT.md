@@ -19,6 +19,7 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 |---|---|---|---|---|---|
 | `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables (dipakai saat build **dan** runtime Pages Function `functions/`) | URL API staging | URL API production |
 | `VITE_TURNSTILE_SITE_KEY` | web | tidak (publik) | Cloudflare Pages → Variables (saat build) | site key Turnstile staging (uji: `1x00000000000000000000AA`) | site key Turnstile production |
+| `VITE_ADMIN_WHATSAPP` | web | tidak (publik) | Cloudflare Pages → Variables (saat build) | nomor WA admin (uji) | nomor WA admin asli |
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
 | `TURNSTILE_SECRET_KEY` | api | **ya** | Laravel Cloud → Environment variables | kunci uji `1x0000000000000000000000000000000AA` (selalu lolos) atau secret widget staging | secret widget production (dashboard Cloudflare) |
 | `SUBMISSIONS_DISK` | api | tidak | Laravel Cloud → Environment variables | nama disk bucket privat (lihat langkah F05) | nama disk bucket privat |
