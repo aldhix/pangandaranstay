@@ -1,6 +1,7 @@
 import { CircleX, FilePen, Globe, Inbox, RotateCw, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { ambilDashboard, type DashboardAdmin, type StatusPenginapan } from '../../api/admin.ts'
+import { useNavigate } from 'react-router'
+import { ambilDashboard, GalatSesi, type DashboardAdmin, type StatusPenginapan } from '../../api/admin.ts'
 import { formatTanggal } from '../../components/format.ts'
 import { Skeleton } from '../../components/Skeleton.tsx'
 
@@ -28,6 +29,7 @@ function SkeletonDashboard() {
 }
 
 export default function Dashboard() {
+  const navigate = useNavigate()
   const [data, setData] = useState<DashboardAdmin | null>(null)
   const [gagal, setGagal] = useState(false)
   const [ulang, setUlang] = useState(0)
@@ -37,10 +39,12 @@ export default function Dashboard() {
     ambilDashboard(ctrl.signal)
       .then(setData)
       .catch((e: unknown) => {
-        if (!(e instanceof DOMException && e.name === 'AbortError')) setGagal(true)
+        if (e instanceof DOMException && e.name === 'AbortError') return
+        if (e instanceof GalatSesi) navigate('/admin/login', { replace: true })
+        else setGagal(true)
       })
     return () => ctrl.abort()
-  }, [ulang])
+  }, [ulang, navigate])
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
