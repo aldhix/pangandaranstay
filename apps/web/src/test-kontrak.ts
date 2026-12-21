@@ -117,6 +117,7 @@ const isiDetail = {
   whatsapp_number: '6281234567890',
   facilities: [{ key: 'wifi', label: 'WiFi' }],
   images: ['https://example.test/foto-1.jpg'],
+  photos: [{ key: 'k1', url: 'https://example.test/foto-1.jpg' }],
   room_types: [
     {
       id: 7,
@@ -124,6 +125,7 @@ const isiDetail = {
       capacity: 2,
       facilities: [{ key: 'ac', label: 'AC' }],
       images: ['https://example.test/kamar-1.jpg'],
+      photos: [{ key: 'k9', url: 'https://example.test/kamar-1.jpg' }],
       prices: { weekday: 350000, weekend: 450000, holiday: 550000 },
     },
   ],

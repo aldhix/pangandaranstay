@@ -253,7 +253,7 @@ export default function Tinjau() {
         </dl>
       </Bagian>
 
-      <PanelFoto terbit={data.status === 'published'} fotoPenginapan={data.images} kamar={data.room_types} onSesiHabis={() => navigate('/admin/login', { replace: true })} />
+      <PanelFoto idPenginapan={data.id} fotoPenginapan={data.photos} kamar={data.room_types} onSesiHabis={() => navigate('/admin/login', { replace: true })} />
 
       <Bagian judul="Fasilitas">
         {data.facilities.length === 0 ? <p className="text-sm text-muted">Belum ada fasilitas.</p> : <DaftarFasilitas items={data.facilities} label="Fasilitas penginapan" />}

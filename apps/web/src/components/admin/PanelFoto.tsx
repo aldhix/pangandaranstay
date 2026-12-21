@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Loader2, Plus, Star, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { GalatAksi, GalatSesi, hapusFoto, urutkanFoto, uploadFoto, type FotoAdmin, type TargetFoto } from '../../api/admin.ts'
+import { GalatAksi, GalatSesi, hapusFoto, urutkanFoto, uploadFoto, type TargetFoto } from '../../api/admin.ts'
+import type { FotoAdmin, TipeKamarAdmin } from '../../types/api.ts'
 import { Dialog } from '../Dialog.tsx'
 
 const MAKS_BYTE = 5 * 1024 * 1024
@@ -16,7 +17,7 @@ function cekFile(f: File): string | null {
   return null
 }
 
-function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: string; target: TargetFoto; awal: FotoAdmin[]; terbit: boolean; onSesiHabis: () => void }) {
+function BagianFoto({ judul, target, awal, onSesiHabis }: { judul: string; target: TargetFoto; awal: FotoAdmin[]; onSesiHabis: () => void }) {
   const [foto, setFoto] = useState<FotoAdmin[]>(awal)
   const [unggahan, setUnggahan] = useState<Unggahan[]>([])
   const [sibuk, setSibuk] = useState(false)
@@ -26,7 +27,9 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
   const sedang = useRef(false) // cegah klik ganda sebelum tombol sempat nonaktif
   const nomor = useRef(0)
   const preview = useRef(new Set<string>())
-  const inputId = `tambah-foto-${target.jenis}-${target.jenis === 'kamar' ? target.id : 0}`
+  const antrean = useRef<Promise<void>>(Promise.resolve()) // unggah satu per satu: tiap balasan = daftar lengkap terbaru
+  const inputId = `tambah-foto-${target.jenis}-${target.jenis === 'kamar' ? target.kamarId : 0}`
+  const mengunggah = unggahan.some((u) => u.status === 'unggah')
 
   useEffect(() => {
     const set = preview.current
@@ -44,7 +47,7 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
       return true
     } catch (e) {
       if (e instanceof GalatSesi) onSesiHabis()
-      else tulisGalat(e instanceof GalatAksi ? e.message : pesanGagal)
+      else tulisGalat(e instanceof GalatAksi && e.status === 422 ? e.message : pesanGagal)
       return false
     } finally {
       sedang.current = false
@@ -53,17 +56,17 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
   }
 
   const geser = (i: number, ke: number) => {
-    const idUrut = foto.map((f) => f.id)
+    const idUrut = foto.map((f) => f.key)
     ;[idUrut[i], idUrut[ke]] = [idUrut[ke], idUrut[i]]
-    void aksi(() => urutkanFoto(target, foto, idUrut), 'Gagal mengubah urutan. Coba lagi.', setGalat)
+    void aksi(() => urutkanFoto(target, idUrut), 'Gagal mengubah urutan. Coba lagi.', setGalat)
   }
   const jadikanUtama = (i: number) => {
-    const idUrut = [foto[i].id, ...foto.filter((_, j) => j !== i).map((f) => f.id)]
-    void aksi(() => urutkanFoto(target, foto, idUrut), 'Gagal mengubah foto utama. Coba lagi.', setGalat)
+    const idUrut = [foto[i].key, ...foto.filter((_, j) => j !== i).map((f) => f.key)]
+    void aksi(() => urutkanFoto(target, idUrut), 'Gagal mengubah foto utama. Coba lagi.', setGalat)
   }
   const konfirmasiHapus = async () => {
     if (!hapus) return
-    const ok = await aksi(() => hapusFoto(target, foto, hapus.id, terbit), 'Gagal menghapus. Periksa koneksi lalu coba lagi.', setGalatHapus)
+    const ok = await aksi(() => hapusFoto(target, hapus.key), 'Gagal menghapus. Periksa koneksi lalu coba lagi.', setGalatHapus)
     if (ok) setHapus(null)
   }
 
@@ -79,16 +82,18 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
         continue
       }
       setUnggahan((u) => [...u, { key, nama: file.name, preview: url, status: 'unggah' }])
-      uploadFoto(target, file)
-        .then((baru) => {
-          setFoto((f) => [...f, baru])
-          setUnggahan((u) => u.filter((x) => x.key !== key))
-        })
-        .catch((e: unknown) => {
-          if (e instanceof GalatSesi) return onSesiHabis()
-          const pesan = e instanceof GalatAksi ? e.message : 'Gagal mengunggah. Periksa koneksi lalu coba lagi.'
-          setUnggahan((u) => u.map((x) => (x.key === key ? { ...x, status: 'gagal', pesan } : x)))
-        })
+      antrean.current = antrean.current.then(() =>
+        uploadFoto(target, file)
+          .then((daftarBaru) => {
+            setFoto(daftarBaru) // samakan dengan nilai dari server
+            setUnggahan((u) => u.filter((x) => x.key !== key))
+          })
+          .catch((e: unknown) => {
+            if (e instanceof GalatSesi) return onSesiHabis()
+            const pesan = e instanceof GalatAksi && e.status === 422 ? e.message : 'Gagal mengunggah. Periksa koneksi lalu coba lagi.'
+            setUnggahan((u) => u.map((x) => (x.key === key ? { ...x, status: 'gagal', pesan } : x)))
+          }),
+      )
     }
   }
 
@@ -113,24 +118,24 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {foto.map((f, i) => (
-            <li key={f.id} className="space-y-1.5">
+            <li key={f.key} className="space-y-1.5">
               <div className="relative">
                 <img src={f.url} alt={`${judul} ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full rounded-md border object-cover" />
                 {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-fg">Utama</span>}
               </div>
               <div className="flex items-center gap-1">
-                <button type="button" title="Geser ke kiri" aria-label={`Geser foto ${i + 1} ke kiri`} disabled={sibuk || i === 0} onClick={() => geser(i, i - 1)} className={tombolIkon}>
+                <button type="button" title="Geser ke kiri" aria-label={`Geser foto ${i + 1} ke kiri`} disabled={sibuk || mengunggah || i === 0} onClick={() => geser(i, i - 1)} className={tombolIkon}>
                   <ArrowLeft className="size-4" aria-hidden="true" />
                 </button>
-                <button type="button" title="Geser ke kanan" aria-label={`Geser foto ${i + 1} ke kanan`} disabled={sibuk || i === foto.length - 1} onClick={() => geser(i, i + 1)} className={tombolIkon}>
+                <button type="button" title="Geser ke kanan" aria-label={`Geser foto ${i + 1} ke kanan`} disabled={sibuk || mengunggah || i === foto.length - 1} onClick={() => geser(i, i + 1)} className={tombolIkon}>
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </button>
                 {i !== 0 && (
-                  <button type="button" title="Jadikan utama" aria-label={`Jadikan foto ${i + 1} utama`} disabled={sibuk} onClick={() => jadikanUtama(i)} className={tombolIkon}>
+                  <button type="button" title="Jadikan utama" aria-label={`Jadikan foto ${i + 1} utama`} disabled={sibuk || mengunggah} onClick={() => jadikanUtama(i)} className={tombolIkon}>
                     <Star className="size-4" aria-hidden="true" />
                   </button>
                 )}
-                <button type="button" title="Hapus" aria-label={`Hapus foto ${i + 1}`} disabled={sibuk} onClick={() => { setGalatHapus(null); setHapus(f) }} className={`${tombolIkon} ml-auto text-danger`}>
+                <button type="button" title="Hapus" aria-label={`Hapus foto ${i + 1}`} disabled={sibuk || mengunggah} onClick={() => { setGalatHapus(null); setHapus(f) }} className={`${tombolIkon} ml-auto text-danger`}>
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>
               </div>
@@ -160,7 +165,7 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
 
       {hapus && (
         <Dialog judul="Hapus foto?" onTutup={() => !sibuk && setHapus(null)}>
-          <p className="text-sm text-muted">Foto ini akan dihapus permanen{foto[0]?.id === hapus.id && foto.length > 1 ? '; foto berikutnya menjadi foto utama' : ''}.</p>
+          <p className="text-sm text-muted">Foto ini akan dihapus permanen{foto[0]?.key === hapus.key && foto.length > 1 ? '; foto berikutnya menjadi foto utama' : ''}.</p>
           {galatHapus && (
             <p role="alert" className="text-sm text-danger">
               {galatHapus}
@@ -180,17 +185,14 @@ function BagianFoto({ judul, target, awal, terbit, onSesiHabis }: { judul: strin
   )
 }
 
-type Kamar = { id: number; name: string; images: string[] }
-
-/** Panel Foto halaman Tinjau: foto penginapan + satu bagian per tipe kamar. Data tiruan di 4a. */
-export function PanelFoto({ terbit, fotoPenginapan, kamar, onSesiHabis }: { terbit: boolean; fotoPenginapan: string[]; kamar: Kamar[]; onSesiHabis: () => void }) {
-  const dariUrl = (urls: string[], dasar: number): FotoAdmin[] => urls.map((url, i) => ({ id: dasar + i, url }))
+/** Panel Foto halaman Tinjau: foto penginapan + satu bagian per tipe kamar. */
+export function PanelFoto({ idPenginapan, fotoPenginapan, kamar, onSesiHabis }: { idPenginapan: number; fotoPenginapan: FotoAdmin[]; kamar: TipeKamarAdmin[]; onSesiHabis: () => void }) {
   return (
     <section aria-label="Foto" className="space-y-3">
       <h2 className="text-sm font-semibold">Foto</h2>
-      <BagianFoto judul="Foto penginapan" target={{ jenis: 'penginapan' }} awal={dariUrl(fotoPenginapan, 1)} terbit={terbit} onSesiHabis={onSesiHabis} />
+      <BagianFoto judul="Foto penginapan" target={{ jenis: 'penginapan', id: idPenginapan }} awal={fotoPenginapan} onSesiHabis={onSesiHabis} />
       {kamar.map((k) => (
-        <BagianFoto key={k.id} judul={k.name} target={{ jenis: 'kamar', id: k.id }} awal={dariUrl(k.images, (k.id + 1) * 100)} terbit={terbit} onSesiHabis={onSesiHabis} />
+        <BagianFoto key={k.id} judul={k.name} target={{ jenis: 'kamar', id: idPenginapan, kamarId: k.id }} awal={k.photos} onSesiHabis={onSesiHabis} />
       ))}
     </section>
   )

@@ -1,6 +1,6 @@
 // API admin F07 (Kontrak: docs/plans/2026-12-21-F07-login-dashboard.md). Token Bearer Sanctum, 7 hari.
 import { config } from '../config.ts'
-import type { DrafPengajuan, KamarDraf, ParamPenginapanAdmin, PenginapanAdminDetail, PenginapanUbah, ResponDaftarAdmin } from '../types/api.ts'
+import type { DrafPengajuan, FotoAdmin, KamarDraf, ParamPenginapanAdmin, PenginapanAdminDetail, PenginapanUbah, ResponDaftarAdmin } from '../types/api.ts'
 
 export type StatusPenginapan = 'pending' | 'published' | 'draft' | 'rejected'
 export type JumlahStatus = { status: StatusPenginapan; label: string; total: number }
@@ -86,12 +86,21 @@ export class GalatAksi extends Error {
 }
 
 export async function panggil<T>(path: string, init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const res = await fetch(`${config.apiBase}/admin${path}`, {
+  return kirim<T>(path, {
     method: init.method ?? 'GET',
     signal: init.signal,
     headers: init.body === undefined ? kepala() : { ...kepala(), 'Content-Type': 'application/json' },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   })
+}
+
+/** Kirim multipart (Content-Type diisi browser beserta boundary). */
+export function panggilForm<T>(path: string, body: FormData): Promise<T> {
+  return kirim<T>(path, { method: 'POST', headers: kepala(), body })
+}
+
+async function kirim<T>(path: string, init: RequestInit): Promise<T> {
+  const res = await fetch(`${config.apiBase}/admin${path}`, init)
   if (res.status === 401) {
     hapusToken()
     throw new GalatSesi('Sesi berakhir.')
@@ -230,31 +239,23 @@ export const hapusPenginapan = async (id: number): Promise<void> => {
   await panggil<void>(`/accommodations/${id}`, { method: 'DELETE' })
 }
 
-// ---- F12 (4a): DATA TIRUAN SEMENTARA foto penginapan/kamar. Diganti panggilan API sungguhan di 4c. ----
-export type FotoAdmin = { id: number; url: string }
-export type TargetFoto = { jenis: 'penginapan' } | { jenis: 'kamar'; id: number }
+// F12: foto penginapan/kamar (Kontrak API: docs/plans/2026-12-21-F12-foto-penginapan.md). Tiap respons = daftar lengkap target.
+export type { FotoAdmin }
+export type TargetFoto = { jenis: 'penginapan'; id: number } | { jenis: 'kamar'; id: number; kamarId: number }
 
-const tunda = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
-let idFotoTiruan = 1000
+const dasarFoto = (t: TargetFoto): string => (t.jenis === 'penginapan' ? `/accommodations/${t.id}` : `/accommodations/${t.id}/rooms/${t.kamarId}`)
 
-/** MOCK: unggah satu foto. Nama file memuat "gagal" → meniru 422 (isi file bukan gambar). */
-export async function uploadFoto(_target: TargetFoto, file: File): Promise<FotoAdmin> {
-  await tunda(600)
-  if (/gagal/i.test(file.name)) throw new GalatAksi(422, 'Isi file bukan gambar yang valid.')
-  return { id: ++idFotoTiruan, url: URL.createObjectURL(file) }
+export async function uploadFoto(target: TargetFoto, file: File): Promise<FotoAdmin[]> {
+  const form = new FormData()
+  form.append('photo', file)
+  const res = await panggilForm<{ data: FotoAdmin[] }>(`${dasarFoto(target)}/photos`, form)
+  return res.data
 }
 
-/** MOCK: simpan urutan baru (daftar id). Mengembalikan daftar menurut urutan itu. */
-export async function urutkanFoto(_target: TargetFoto, daftar: FotoAdmin[], idUrut: number[]): Promise<FotoAdmin[]> {
-  await tunda(300)
-  return idUrut.map((id) => daftar.find((f) => f.id === id)).filter((f): f is FotoAdmin => f !== undefined)
+export async function urutkanFoto(target: TargetFoto, keys: string[]): Promise<FotoAdmin[]> {
+  return (await panggil<{ data: FotoAdmin[] }>(`${dasarFoto(target)}/photos/order`, { method: 'PUT', body: { keys } })).data
 }
 
-/** MOCK: hapus foto. Penginapan terbit tidak boleh kehilangan foto terakhirnya (meniru 422). */
-export async function hapusFoto(target: TargetFoto, daftar: FotoAdmin[], id: number, statusTerbit: boolean): Promise<FotoAdmin[]> {
-  await tunda(300)
-  if (target.jenis === 'penginapan' && statusTerbit && daftar.length === 1) {
-    throw new GalatAksi(422, 'Penginapan terbit wajib punya minimal 1 foto. Tarik ke draft dulu.')
-  }
-  return daftar.filter((f) => f.id !== id)
+export async function hapusFoto(target: TargetFoto, key: string): Promise<FotoAdmin[]> {
+  return (await panggil<{ data: FotoAdmin[] }>(`${dasarFoto(target)}/photos/${encodeURIComponent(key)}`, { method: 'DELETE' })).data
 }
