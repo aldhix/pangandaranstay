@@ -22,6 +22,7 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
 | `TURNSTILE_SECRET_KEY` | api | **ya** | Laravel Cloud → Environment variables | kunci uji `1x0000000000000000000000000000000AA` (selalu lolos) atau secret widget staging | secret widget production (dashboard Cloudflare) |
 | `SUBMISSIONS_DISK` | api | tidak | Laravel Cloud → Environment variables | nama disk bucket privat (lihat langkah F05) | nama disk bucket privat |
+| `PHOTOS_PUBLIC_DISK` | api | tidak | Laravel Cloud → Environment variables | nama disk bucket publik (lihat langkah F06) | nama disk bucket publik |
 | `APP_KEY` | api | **ya** | Laravel Cloud | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | api | **ya** (password) | Laravel Cloud (database terpasang) | _(jangan ditulis)_ | _(jangan ditulis)_ |
 
@@ -50,6 +51,12 @@ Setup staging: lihat `docs/kit/STAGING.md`.
 ### Foto pengajuan (F05): sebelum staging dipakai sungguhan
 Disk lokal Laravel Cloud tidak permanen (hilang saat deploy, beda tiap replika). Sumber: https://laravel.com/cloud/docs/environments.md · https://laravel.com/cloud/docs/resources/object-storage.md
 1. Laravel Cloud → environment → kanvas infrastruktur → **Add bucket** → tipe *Laravel Object Storage*, visibilitas **private**, isi *disk name* (mis. `submissions`) → redeploy.
-2. Isi `SUBMISSIONS_DISK` = disk name tadi. Paket `league/flysystem-aws-s3-v3` perlu dipasang di `apps/api` (minta Claude).
+2. Isi `SUBMISSIONS_DISK` = disk name tadi. Paket `league/flysystem-aws-s3-v3` sudah terpasang (F06).
 3. Batas upload PHP (`upload_max_filesize` ≥ 5M, `post_max_size` ≥ ±100M, `max_file_uploads` ≥ 18; foto sudah diperkecil di browser ±300 KB) tidak tercantum di dokumentasi Laravel Cloud → tanyakan support (https://laravel.com/cloud/docs/support.md), lalu uji 1 pengajuan dengan 18 foto asli di staging.
 4. IP asli pengguna (throttle 5/menit + Turnstile) tidak tercantum di dokumentasi (https://laravel.com/cloud/docs/network.md) → di staging kirim 6 pengajuan dari 2 HP berbeda; bila HP kedua ikut kena 429, minta Claude mengatur trusted proxies.
+
+### Foto terbit (F06): bucket publik
+Foto penginapan `published` dipindah otomatis ke disk publik; status lain → kembali ke disk privat (path sama). Sumber: https://laravel.com/cloud/docs/resources/object-storage.md
+1. Laravel Cloud → environment → kanvas infrastruktur → **Add bucket** → tipe *Laravel Object Storage*, visibilitas **public**, *disk name* mis. `photos` → redeploy. URL publik diisi otomatis oleh Laravel Cloud.
+2. Jangan jadikan bucket publik ini *default disk*. Isi `PHOTOS_PUBLIC_DISK` = disk name tadi.
+3. Dokumentasi tidak menegaskan 2 bucket per environment → setelah redeploy, uji di staging: kirim 1 pengajuan, terbitkan (F08), buka foto di halaman detail; lalu tarik ke draft → link foto lama harus 404.
