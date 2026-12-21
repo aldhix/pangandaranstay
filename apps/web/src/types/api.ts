@@ -54,12 +54,13 @@ export type PilihanKatalog = { categories: Pilihan[]; locations: Pilihan[] }
 export type OpsiKatalog = PilihanKatalog & OpsiFilter
 
 /** F03: tarif per jenis hari (kunci = key di day_types). */
-export type TarifHari = { weekday: number; weekend: number; holiday: number }
+/** Admin: draft boleh belum punya tarif (null). */
+export type TarifHari = { weekday: number | null; weekend: number | null; holiday: number | null }
 
 export type TipeKamar = {
   id: number
   name: string
-  capacity: number
+  capacity: number | null
   facilities: OpsiItem[]
   images: string[]
   prices: TarifHari
@@ -86,6 +87,8 @@ export type DetailPenginapan = {
 /** F05 (4a): isian wizard Daftarkan penginapan. Bentuk final mengikuti Kontrak API di 4c. */
 export type KamarDraf = {
   uid: string
+  /** id asli dari server (kamar lama); kosong untuk kamar baru. */
+  id?: number
   nama: string
   kapasitas: string
   weekday: string
@@ -138,3 +141,6 @@ export type PenginapanAdminDetail = PenginapanAdminRingkas & {
 }
 export type ResponDaftarAdmin = { data: PenginapanAdminRingkas[]; meta: MetaHalaman }
 export type ParamPenginapanAdmin = { status: StatusAdmin | 'all'; search: string; category: string; location: string; page: number }
+
+/** F11: isi form ubah penginapan (dari GET detail F08). */
+export type PenginapanUbah = { id: number; status: StatusAdmin; data: DrafPengajuan }

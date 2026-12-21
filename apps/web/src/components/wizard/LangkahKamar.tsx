@@ -10,9 +10,10 @@ import type { Galat } from './validasi.ts'
 type Props = {
   kamar: KamarDraf[]
   ubahKamar: (k: KamarDraf[]) => void
-  fotoKamar: Record<string, FotoPilihan[]>
-  ubahFotoKamar: (uid: string, f: FotoPilihan[]) => void
-  hapusFotoKamar: (uid: string) => void
+  /** Foto kamar opsional: tanpa ketiganya, bagian foto tidak tampil (form admin, foto = F12). */
+  fotoKamar?: Record<string, FotoPilihan[]>
+  ubahFotoKamar?: (uid: string, f: FotoPilihan[]) => void
+  hapusFotoKamar?: (uid: string) => void
   opsi: OpsiKatalog
   galat: Galat
   aktif: string
@@ -34,7 +35,7 @@ export function LangkahKamar({ kamar, ubahKamar, fotoKamar, ubahFotoKamar, hapus
     setAktif(baru.uid)
   }
   const hapus = () => {
-    hapusFotoKamar(k.uid)
+    hapusFotoKamar?.(k.uid)
     const sisa = kamar.filter((x) => x.uid !== k.uid)
     ubahKamar(sisa)
     setAktif(sisa[Math.max(0, idx - 1)].uid)
@@ -73,10 +74,10 @@ export function LangkahKamar({ kamar, ubahKamar, fotoKamar, ubahFotoKamar, hapus
       </Kelompok>
 
       <details open={lainnya} onToggle={(e) => setLainnya(e.currentTarget.open)} className="rounded-md border">
-        <summary className="sentuh flex h-9 cursor-pointer items-center px-3 text-sm font-medium">Lainnya (fasilitas dan foto kamar)</summary>
+        <summary className="sentuh flex h-9 cursor-pointer items-center px-3 text-sm font-medium">Lainnya ({fotoKamar ? 'fasilitas dan foto kamar' : 'fasilitas kamar'})</summary>
         <div className="grid grid-cols-1 gap-4 border-t p-3 md:grid-cols-2">
           <ChipPilih label="Fasilitas kamar" opsi={opsi.facilities.room} value={k.fasilitas} onChange={(v) => ubah({ fasilitas: v })} />
-          <UnggahFoto label="Foto kamar" maks={MAKS_FOTO_KAMAR} opsional foto={fotoKamar[k.uid] ?? []} onChange={(f) => ubahFotoKamar(k.uid, f)} />
+          {fotoKamar && ubahFotoKamar && <UnggahFoto label="Foto kamar" maks={MAKS_FOTO_KAMAR} opsional foto={fotoKamar[k.uid] ?? []} onChange={(f) => ubahFotoKamar(k.uid, f)} />}
         </div>
       </details>
 

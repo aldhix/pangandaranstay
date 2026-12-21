@@ -14,7 +14,7 @@ export function KartuKamar({ kamar, hari, labelHari }: { kamar: TipeKamar; hari:
           <h3 className="text-base font-semibold tracking-tight">{kamar.name}</h3>
           <p className="flex items-center gap-1 text-xs text-muted">
             <Users className="size-3.5" aria-hidden="true" />
-            Maks. {kamar.capacity} tamu
+            {kamar.capacity === null ? 'Kapasitas -' : `Maks. ${kamar.capacity} tamu`}
           </p>
         </div>
         <DaftarFasilitas items={kamar.facilities} label={`Fasilitas kamar ${kamar.name}`} />
@@ -29,7 +29,7 @@ export function KartuKamar({ kamar, hari, labelHari }: { kamar: TipeKamar; hari:
                 className={`rounded-md border px-2 py-1.5 transition-colors duration-150 ease-out ${aktif ? 'border-accent bg-accent/10' : 'bg-surface'}`}
               >
                 <dt className={`text-xs ${aktif ? 'font-medium text-accent' : 'text-muted'}`}>{h.label}</dt>
-                <dd className="text-sm font-semibold tabular-nums">{harga === undefined ? '-' : formatRupiah(harga)}</dd>
+                <dd className="text-sm font-semibold tabular-nums">{harga === undefined || harga === null ? '-' : formatRupiah(harga)}</dd>
               </div>
             )
           })}

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Inbox, RotateCw, Search, TriangleAlert } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Inbox, Plus, RotateCw, Search, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ambilPenginapanAdmin, GalatSesi } from '../../api/admin.ts'
@@ -102,9 +102,14 @@ export default function Penginapan() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold">Penginapan</h1>
-        <p className="text-xs text-muted">Tinjau pengajuan dan kelola status penginapan.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold">Penginapan</h1>
+          <p className="text-xs text-muted">Tinjau pengajuan dan kelola status penginapan.</p>
+        </div>
+        <Link to="/admin/penginapan/baru" className="sentuh inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-accent-fg transition-colors duration-150 ease-out hover:opacity-90 active:opacity-80">
+          <Plus className="size-4" aria-hidden="true" /> Tambah penginapan
+        </Link>
       </div>
 
       <div role="tablist" aria-label="Status penginapan" className="flex gap-1 overflow-x-auto border-b">

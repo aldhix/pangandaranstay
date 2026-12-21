@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListAccommodationsRequest;
 use App\Http\Requests\Admin\RejectRequest;
+use App\Http\Requests\Admin\SaveAccommodationRequest;
 use App\Http\Resources\AdminAccommodationResource;
 use App\Models\Accommodation;
 use App\Models\RoomType;
+use App\Services\AccommodationSaver;
 use App\Services\PhotoStorage;
 use App\Support\PublishRules;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -55,6 +57,23 @@ class AccommodationController extends Controller
     public function show(int $id): JsonResponse
     {
         return $this->detail(self::find($id));
+    }
+
+    public function store(SaveAccommodationRequest $request, AccommodationSaver $saver): JsonResponse
+    {
+        return $this->detail($saver->create($request->validated()))->setStatusCode(201);
+    }
+
+    public function update(SaveAccommodationRequest $request, AccommodationSaver $saver, int $id): JsonResponse
+    {
+        return $this->detail($saver->update($id, $request->validated()));
+    }
+
+    public function destroy(AccommodationSaver $saver, int $id): Response
+    {
+        $saver->delete($id);
+
+        return response()->noContent();
     }
 
     public function publish(int $id): JsonResponse
@@ -123,7 +142,7 @@ class AccommodationController extends Controller
         return $a;
     }
 
-    private static function find(int $id): Accommodation
+    public static function find(int $id): Accommodation
     {
         $a = Accommodation::query()->find($id);
         if (! $a) {
