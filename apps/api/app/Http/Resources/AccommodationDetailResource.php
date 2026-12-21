@@ -45,7 +45,7 @@ class AccommodationDetailResource extends JsonResource
     }
 
     /** @return list<array{key: string, label: string}> */
-    private static function facilities(mixed $keys, string $group): array
+    public static function facilities(mixed $keys, string $group): array
     {
         $labels = collect(config("catalog.facilities.$group"))->pluck('label', 'key');
 

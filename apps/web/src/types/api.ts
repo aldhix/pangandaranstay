@@ -80,7 +80,7 @@ export type DetailPenginapan = {
   updated_at: string
 }
 
-/** F05 (4a): isian wizard Daftarkan penginapan. Bentuk final mengikuti Kontrak API di 4c. */
+/** F05 (4a): isian wizard Daftarkan penginapan. Sesuai Kontrak API F08. */
 export type KamarDraf = {
   uid: string
   nama: string
@@ -107,7 +107,7 @@ export type FotoPilihan = { uid: string; file: File; url: string }
 export type FotoPengajuan = { penginapan: FotoPilihan[]; kamar: Record<string, FotoPilihan[]> }
 export type HasilPengajuan = { id: number }
 
-/** F08 (4a): daftar + tinjau penginapan admin. Bentuk final mengikuti Kontrak API di 4c. */
+/** F08 (4a): daftar + tinjau penginapan admin. Sesuai Kontrak API F08. */
 export type StatusAdmin = 'pending' | 'published' | 'draft' | 'rejected'
 export type PenginapanAdminRingkas = {
   id: number

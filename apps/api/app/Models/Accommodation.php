@@ -24,6 +24,14 @@ class Accommodation extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    /** Urutan tetap + label tampilan (satu sumber: dashboard & admin). */
+    public const STATUS_LABELS = [
+        self::STATUS_PENDING => 'Menunggu tinjauan',
+        self::STATUS_PUBLISHED => 'Terbit',
+        self::STATUS_DRAFT => 'Draft',
+        self::STATUS_REJECTED => 'Ditolak',
+    ];
+
     /** Field internal admin: jangan pernah keluar lewat toArray()/JSON. */
     protected $hidden = ['contact_name', 'whatsapp_number', 'rejection_reason'];
 
