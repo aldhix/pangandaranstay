@@ -2,7 +2,7 @@
 
 Estimasi: Claude ±30 menit · Anda ±10 menit · kuota ringan · jalur fitur
 Pengerjaan: sesi utama (web saja, tanpa backend) · PRD: §4.1 Kontak admin
-UI disetujui: -
+UI disetujui: e2d7425
 
 ## Layar
 - Footer publik (Beranda, Detail, Daftar, Tentang): logo kecil, tautan "Tentang", "Hubungi admin" (WhatsApp), © tahun.

@@ -20,11 +20,11 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    command: `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort --bypass-lock`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
     // Alamat API palsu: semua permintaan ke sini dijawab mock di test. Sesuaikan nama variabel dengan src/config.ts.
-    env: { VITE_API_URL: 'http://api.test', VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' },
+    env: { VITE_API_URL: 'http://api.test', VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA', VITE_ADMIN_WHATSAPP: '6281234567890' },
   },
 });
