@@ -93,7 +93,7 @@ export default function KategoriKawasan() {
     setGalat(null)
   }
 
-  const jalankan = async (aksi: () => Promise<unknown>) => {
+  const jalankan = async (aksi: () => Promise<unknown>, gagalUmum = 'Gagal menyimpan. Coba lagi.') => {
     if (sedangKirim.current) return
     sedangKirim.current = true
     setKirim(true)
@@ -105,7 +105,9 @@ export default function KategoriKawasan() {
       setUlang((n) => n + 1)
     } catch (e) {
       if (e instanceof GalatSesi) return navigate('/admin/login', { replace: true })
-      setGalat(e instanceof GalatAksi && e.status !== 500 ? e.message : 'Gagal menyimpan. Coba lagi.')
+      setGalat(e instanceof GalatAksi && e.status < 500 ? e.message : gagalUmum)
+      // 409: data berubah di tab lain → angka "Dipakai" dimuat ulang.
+      if (e instanceof GalatAksi && e.status === 409) setUlang((n) => n + 1)
       sedangKirim.current = false
       setKirim(false)
     }
@@ -262,7 +264,7 @@ export default function KategoriKawasan() {
             <button type="button" onClick={tutup} disabled={kirim} className={tombolBiasa}>
               Batal
             </button>
-            <button type="button" onClick={() => jalankan(() => hapusAcuan(jenis, dialog.data.id))} disabled={kirim} className={tombolBahaya}>
+            <button type="button" onClick={() => jalankan(() => hapusAcuan(jenis, dialog.data.id), 'Gagal menghapus. Coba lagi.')} disabled={kirim} className={tombolBahaya}>
               {kirim && <Spinner />} Hapus
             </button>
           </div>

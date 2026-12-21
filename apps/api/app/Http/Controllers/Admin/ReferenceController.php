@@ -57,9 +57,14 @@ class ReferenceController extends Controller
         }
         try {
             $model->delete();
-        } catch (QueryException) {
-            // Penginapan baru dibuat bersamaan (foreign key menolak).
-            return self::dipakai($model->accommodations()->count());
+        } catch (QueryException $e) {
+            // Penginapan baru dibuat bersamaan (foreign key menolak); galat lain dilempar lagi.
+            $count = $model->accommodations()->count();
+            if ($count === 0) {
+                throw $e;
+            }
+
+            return self::dipakai($count);
         }
 
         return response()->noContent();

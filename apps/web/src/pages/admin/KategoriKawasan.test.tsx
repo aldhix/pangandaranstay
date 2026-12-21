@@ -111,4 +111,17 @@ describe('Kategori & Kawasan', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(panggilan('DELETE').map((c) => String(c[0]))).toEqual([expect.stringMatching(/\/admin\/categories\/4$/)])
   })
+
+  it('hapus 409 (dipakai di tab lain) → pesan di dialog dan daftar dimuat ulang', async () => {
+    const user = userEvent.setup()
+    buka('/admin/kategori-kawasan')
+    const baris = (await screen.findByText('Guest House')).closest('tr')!
+    const sebelum = fetchMock.mock.calls.length
+    handler = (_path, init) => (init?.method === 'DELETE' ? json({ message: 'Masih dipakai 1 penginapan.' }, 409) : json(kategori))
+    await user.click(within(baris).getByRole('button', { name: 'Hapus Guest House' }))
+    const dialog = screen.getByRole('dialog', { name: 'Hapus kategori?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Hapus' }))
+    expect(await within(dialog).findByText('Masih dipakai 1 penginapan.')).toBeInTheDocument()
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBe(sebelum + 2)) // DELETE + muat ulang daftar
+  })
 })

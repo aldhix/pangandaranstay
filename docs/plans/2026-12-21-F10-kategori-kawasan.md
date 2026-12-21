@@ -34,3 +34,8 @@ Test UI: `e2e/kategori-kawasan.spec.ts` (tambah, ubah, hapus nonaktif + tooltip,
 422 `{ "message": "Nama sudah dipakai.", "errors": { "name": ["Nama sudah dipakai."] } }` · kosong: `"Nama wajib diisi."` · > 100: `"Nama maksimal 100 karakter."`
 `DELETE /api/admin/{type}/{id}` → 204 · 409 `{ "message": "Masih dipakai 8 penginapan." }`
 404 (PUT/DELETE, sebelum 422) `{ "message": "Data tidak ditemukan." }`
+
+## Catatan review (SARAN, belum dikerjakan)
+- `find`/`nameTaken` static di controller dipakai FormRequest → pindah ke `ReferenceService` kecil.
+- Kelas tombol (`tombolUtama`, …) dobel di `KategoriKawasan.tsx` dan `Tinjau.tsx` → satu file bersama `components/tombol.ts`.
+- UAT MySQL: nama "Villa"/"villa" yang dikirim tepat bersamaan baru tertahan oleh collation `_ci` (SQLite tidak).
