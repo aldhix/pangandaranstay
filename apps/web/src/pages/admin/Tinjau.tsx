@@ -63,6 +63,7 @@ export default function Tinjau() {
   const [kirim, setKirim] = useState(false)
   const [galat, setGalat] = useState<string | null>(null)
   const urut = useRef(0)
+  const sedang = useRef(false) // cegah klik ganda sebelum tombol sempat nonaktif
 
   useEffect(() => {
     let batal = false
@@ -84,7 +85,8 @@ export default function Tinjau() {
   }, [nomor, ulang, navigate])
 
   const jalankan = async (aksi: () => Promise<PenginapanAdminDetail>) => {
-    if (kirim) return
+    if (sedang.current) return
+    sedang.current = true
     const saya = ++urut.current
     setKirim(true)
     setGalat(null)
@@ -97,8 +99,15 @@ export default function Tinjau() {
     } catch (e) {
       if (saya !== urut.current) return
       if (e instanceof GalatSesi) navigate('/admin/login', { replace: true })
-      else setGalat(e instanceof GalatAksi ? e.message : 'Gagal menyimpan. Periksa koneksi lalu coba lagi.')
+      else {
+        setGalat(e instanceof GalatAksi ? e.message : 'Gagal menyimpan. Periksa koneksi lalu coba lagi.')
+        if (e instanceof GalatAksi && e.status === 409) {
+          setDialog(null) // pesan tampil dekat tombol aksi
+          setUlang((n) => n + 1) // muat ulang status terbaru
+        }
+      }
     } finally {
+      sedang.current = false
       if (saya === urut.current) setKirim(false)
     }
   }
@@ -149,8 +158,13 @@ export default function Tinjau() {
     )
 
   const lengkap = data.missing.length === 0
+  const tutup = () => {
+    if (kirim) return
+    setDialog(null)
+    setGalat(null)
+  }
   const tombolBatal = (
-    <button type="button" onClick={() => setDialog(null)} disabled={kirim} className={tombolBiasa}>
+    <button type="button" onClick={tutup} disabled={kirim} className={tombolBiasa}>
       Batal
     </button>
   )
@@ -297,7 +311,7 @@ export default function Tinjau() {
       </footer>
 
       {dialog === 'tolak' && (
-        <Dialog judul="Tolak pengajuan" onTutup={() => !kirim && setDialog(null)}>
+        <Dialog judul="Tolak pengajuan" onTutup={tutup}>
           <AreaIsian
             label="Alasan penolakan"
             value={alasan}
@@ -319,7 +333,7 @@ export default function Tinjau() {
       )}
 
       {dialog === 'draft' && (
-        <Dialog judul={data.status === 'published' ? 'Tarik ke draft?' : 'Pindah ke draft?'} onTutup={() => !kirim && setDialog(null)}>
+        <Dialog judul={data.status === 'published' ? 'Tarik ke draft?' : 'Pindah ke draft?'} onTutup={tutup}>
           <p className="text-sm text-muted">
             {data.status === 'published' ? 'Penginapan tidak lagi tampil di katalog publik.' : 'Penginapan dipindah ke draft dan bisa dipublikasikan lagi.'}
           </p>

@@ -80,7 +80,7 @@ export type DetailPenginapan = {
   updated_at: string
 }
 
-/** F05 (4a): isian wizard Daftarkan penginapan. Sesuai Kontrak API F08. */
+/** F05 (4a): isian wizard Daftarkan penginapan. Bentuk final mengikuti Kontrak API di 4c. */
 export type KamarDraf = {
   uid: string
   nama: string

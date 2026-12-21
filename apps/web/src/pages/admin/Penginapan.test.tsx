@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App.tsx'
@@ -240,6 +240,16 @@ describe('Tinjau penginapan admin', () => {
     expect(await screen.findByText('Terbit', { selector: 'span' })).toBeInTheDocument()
     expect(tombol('Tarik ke draft')).toBeInTheDocument()
     expect(aksi().map((a) => `${a.method} ${a.url.pathname}`)).toEqual(['POST /api/admin/accommodations/31/publish'])
+  })
+
+  it('Publikasikan diklik dua kali cepat → hanya 1 permintaan', async () => {
+    jawab = (p) => (p.url.pathname.endsWith('/31/publish') ? { body: { data: detailTerbitBaruKontrak } } : undefined)
+    await tunggu(31, 'Homestay Pondok Bambu')
+    const t = tombol('Publikasikan')!
+    fireEvent.click(t)
+    fireEvent.click(t)
+    expect(await screen.findByText('Terbit', { selector: 'span' })).toBeInTheDocument()
+    expect(aksi()).toHaveLength(1)
   })
 
   it('Publikasikan 409 menampilkan pesan dekat tombol', async () => {
