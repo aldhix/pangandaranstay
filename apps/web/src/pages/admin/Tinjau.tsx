@@ -66,6 +66,7 @@ export default function Tinjau() {
   const [kirim, setKirim] = useState(false)
   const [galat, setGalat] = useState<string | null>(null)
   const urut = useRef(0)
+  const urutSegar = useRef(0) // balasan segarkan yang lama diabaikan
   const sedang = useRef(false) // cegah klik ganda sebelum tombol sempat nonaktif
 
   useEffect(() => {
@@ -87,9 +88,22 @@ export default function Tinjau() {
     }
   }, [nomor, ulang, navigate])
 
+  // Setelah aksi foto: muat ulang detail agar "Belum lengkap", tombol Publikasikan, dan kartu kamar ikut berubah.
+  const segarkan = () => {
+    const saya = ++urutSegar.current
+    ambilPenginapanAdminDetail(nomor)
+      .then((d) => {
+        if (saya === urutSegar.current) setData(d)
+      })
+      .catch((e: unknown) => {
+        if (e instanceof GalatSesi) navigate('/admin/login', { replace: true })
+      })
+  }
+
   const jalankan = async (aksi: () => Promise<PenginapanAdminDetail>) => {
     if (sedang.current) return
     sedang.current = true
+    urutSegar.current++ // segarkan yang masih berjalan tidak boleh menimpa hasil aksi ini
     const saya = ++urut.current
     setKirim(true)
     setGalat(null)
@@ -253,7 +267,7 @@ export default function Tinjau() {
         </dl>
       </Bagian>
 
-      <PanelFoto idPenginapan={data.id} fotoPenginapan={data.photos} kamar={data.room_types} onSesiHabis={() => navigate('/admin/login', { replace: true })} />
+      <PanelFoto idPenginapan={data.id} fotoPenginapan={data.photos} kamar={data.room_types} onSesiHabis={() => navigate('/admin/login', { replace: true })} onBerubah={segarkan} />
 
       <Bagian judul="Fasilitas">
         {data.facilities.length === 0 ? <p className="text-sm text-muted">Belum ada fasilitas.</p> : <DaftarFasilitas items={data.facilities} label="Fasilitas penginapan" />}

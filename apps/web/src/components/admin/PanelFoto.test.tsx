@@ -27,7 +27,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-const pasang = (foto = [a, b, c]) => render(<PanelFoto idPenginapan={26} fotoPenginapan={foto} kamar={kamar} onSesiHabis={() => {}} />)
+const pasang = (foto = [a, b, c], onBerubah?: () => void) => render(<PanelFoto idPenginapan={26} fotoPenginapan={foto} kamar={kamar} onSesiHabis={() => {}} onBerubah={onBerubah} />)
 const bagian = (nama: string) => screen.getByRole('region', { name: nama })
 const panggilan = (i = 0) => {
   const [url, init] = fetchMock.mock.calls[i] as [string, RequestInit]
@@ -103,6 +103,28 @@ describe('PanelFoto', () => {
     await userEvent.upload(input, new File(['%PDF'], 'palsu.jpg', { type: 'image/jpeg' }))
     expect(await within(bagian('Foto penginapan')).findByText('Format harus JPG, PNG, atau WebP.')).toBeInTheDocument()
     expect(within(bagian('Foto penginapan')).getAllByRole('img', { name: /^Foto penginapan/ })).toHaveLength(3)
+  })
+
+  it('klik ganda → hanya 1 permintaan (geser dan hapus); onBerubah dipanggil setelah sukses', async () => {
+    let selesai: (r: Response) => void = () => {}
+    fetchMock.mockImplementation(() => new Promise<Response>((r) => (selesai = r)))
+    const onBerubah = vi.fn()
+    pasang([a, b, c], onBerubah)
+    const s = within(bagian('Foto penginapan'))
+    const kanan = s.getByRole('button', { name: 'Geser foto 1 ke kanan' })
+    kanan.click()
+    kanan.click()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    selesai(json({ data: [b, a, c] }))
+    await waitFor(() => expect(onBerubah).toHaveBeenCalledTimes(1))
+    await userEvent.click(s.getByRole('button', { name: 'Hapus foto 2' }))
+    const hapusBtn = within(screen.getByRole('dialog')).getByRole('button', { name: 'Hapus' })
+    hapusBtn.click()
+    hapusBtn.click()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    selesai(json({ data: [b, c] }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(onBerubah).toHaveBeenCalledTimes(2)
   })
 
   it('Hapus membuka dialog konfirmasi; Batal menutup tanpa permintaan', async () => {

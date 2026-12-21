@@ -31,8 +31,6 @@ class PhotoController extends Controller
     public function destroy(Request $request): JsonResponse
     {
         [$id, $roomId] = $this->ids($request);
-        PhotoManager::ensureExists($id, $roomId);
-
         return response()->json(['data' => $this->photos->remove($id, $roomId, (string) $request->route('key'))]);
     }
 

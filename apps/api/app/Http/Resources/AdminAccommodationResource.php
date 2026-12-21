@@ -91,7 +91,7 @@ class AdminAccommodationResource extends JsonResource
             $url = match (true) {
                 $isUrl => $path,
                 $terbit => ImageUrl::resolve($path),
-                default => URL::temporarySignedRoute('admin.photo', now()->addMinutes(60), ['type' => $type, 'id' => $id, 'n' => $n]),
+                default => URL::temporarySignedRoute('admin.photo', now()->addMinutes(60), ['type' => $type, 'id' => $id, 'n' => $n, 'k' => self::photoKey($path)]),
             };
             if ($url !== null) {
                 $out[] = ['key' => self::photoKey($path), 'url' => $url];

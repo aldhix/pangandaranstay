@@ -36,3 +36,8 @@ Foto = `{ "key": "k1", "url": "https://…" }`; `key` = 12 hex pertama sha1(path
 200/201: `{ "data": [ { "key": "k1", "url": "https://…/photo.jpg" } ] }` (daftar lengkap target setelah aksi)
 401 `{ "message": "Unauthenticated." }` · 404 `{ "message": "Data tidak ditemukan." }` (penginapan/kamar/key; sebelum 422)
 422 `{ "message": "Format harus JPG, PNG, atau WebP.", "errors": { "photo": ["Format harus JPG, PNG, atau WebP."] } }` · lain: "Ukuran maksimal 5 MB." · "Maksimal 20 foto." · "Pilih foto dulu." (`photo`); "Urutan foto tidak sesuai." (`keys`); "Penginapan terbit wajib punya minimal 1 foto. Tarik ke draft dulu." (`photo`, hapus foto penginapan terakhir saat terbit).
+
+## Catatan review
+- WAJIB diperbaiki: Tinjau memuat ulang detail setelah aksi foto; test klik ganda geser/hapus.
+- SARAN diperbaiki: Tambah foto nonaktif saat urut/hapus berjalan; URL foto privat memuat `k` (key) → URL lama 404; query ganda di DELETE dihapus.
+- Belum teruji bersamaan di MySQL (lockForUpdate ada di kode).

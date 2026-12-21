@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App.tsx'
@@ -44,7 +44,7 @@ function stubFetch() {
   vi.stubGlobal(
     'fetch',
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-      const p: Panggilan = { method: init?.method ?? 'GET', url: new URL(String(input), 'http://api.test'), body: init?.body ? JSON.parse(String(init.body)) : undefined }
+      const p: Panggilan = { method: init?.method ?? 'GET', url: new URL(String(input), 'http://api.test'), body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body }
       panggilan.push(p)
       const khusus = jawab(p)
       let r: Jawab
@@ -199,6 +199,27 @@ describe('Tinjau penginapan admin', () => {
     expect(tombol('Pindah ke draft')).toBeInTheDocument()
     expect(tombol('Publikasikan')).not.toBeInTheDocument()
     expect(screen.getByText('Foto buram')).toBeInTheDocument()
+  })
+
+  it('unggah foto → detail dimuat ulang: "Belum lengkap" hilang dan Publikasikan aktif', async () => {
+    let terunggah = false
+    jawab = (p) => {
+      if (p.method === 'POST' && p.url.pathname.endsWith('/admin/accommodations/30/photos')) {
+        terunggah = true
+        return { status: 201, body: { data: [{ key: 'k1', url: 'https://example.test/k1.jpg' }] } }
+      }
+      if (terunggah && p.method === 'GET' && p.url.pathname.endsWith('/admin/accommodations/30')) return { body: { data: { ...detailTidakLengkapKontrak, missing: [] } } }
+      return undefined
+    }
+    URL.createObjectURL = () => 'blob:tes'
+    URL.revokeObjectURL = () => {}
+    const user = userEvent.setup()
+    await tunggu(30, 'Villa Karang Hijau')
+    expect(tombol('Publikasikan')).toBeDisabled()
+    const bagianFoto = screen.getByRole('region', { name: 'Foto penginapan' })
+    await user.upload(within(bagianFoto).getByLabelText('Tambah foto'), new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
+    await waitFor(() => expect(tombol('Publikasikan')).toBeEnabled())
+    expect(screen.queryByText('Belum lengkap:')).not.toBeInTheDocument()
   })
 
   it('belum lengkap: Publikasikan nonaktif + daftar kurang', async () => {

@@ -17,7 +17,7 @@ function cekFile(f: File): string | null {
   return null
 }
 
-function BagianFoto({ judul, target, awal, onSesiHabis }: { judul: string; target: TargetFoto; awal: FotoAdmin[]; onSesiHabis: () => void }) {
+function BagianFoto({ judul, target, awal, onSesiHabis, onBerubah }: { judul: string; target: TargetFoto; awal: FotoAdmin[]; onSesiHabis: () => void; onBerubah?: () => void }) {
   const [foto, setFoto] = useState<FotoAdmin[]>(awal)
   const [unggahan, setUnggahan] = useState<Unggahan[]>([])
   const [sibuk, setSibuk] = useState(false)
@@ -44,6 +44,7 @@ function BagianFoto({ judul, target, awal, onSesiHabis }: { judul: string; targe
     setGalatHapus(null)
     try {
       setFoto(await kerja()) // samakan dengan nilai dari server
+      onBerubah?.()
       return true
     } catch (e) {
       if (e instanceof GalatSesi) onSesiHabis()
@@ -86,6 +87,7 @@ function BagianFoto({ judul, target, awal, onSesiHabis }: { judul: string; targe
         uploadFoto(target, file)
           .then((daftarBaru) => {
             setFoto(daftarBaru) // samakan dengan nilai dari server
+            onBerubah?.()
             setUnggahan((u) => u.filter((x) => x.key !== key))
           })
           .catch((e: unknown) => {
@@ -101,10 +103,10 @@ function BagianFoto({ judul, target, awal, onSesiHabis }: { judul: string; targe
     <section aria-label={judul} className="space-y-3 rounded-xl border bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{judul}</h3>
-        <label htmlFor={inputId} className={`${tombolDasar} cursor-pointer border bg-surface hover:bg-surface-2`}>
+        <label htmlFor={inputId} aria-disabled={sibuk} className={`${tombolDasar} cursor-pointer border bg-surface hover:bg-surface-2 ${sibuk ? 'pointer-events-none opacity-50' : ''}`}>
           <Plus className="size-4" aria-hidden="true" /> Tambah foto
         </label>
-        <input id={inputId} type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { pilih(e.target.files); e.target.value = '' }} />
+        <input id={inputId} type="file" disabled={sibuk} multiple accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { pilih(e.target.files); e.target.value = '' }} />
       </div>
 
       {galat && (
@@ -186,13 +188,13 @@ function BagianFoto({ judul, target, awal, onSesiHabis }: { judul: string; targe
 }
 
 /** Panel Foto halaman Tinjau: foto penginapan + satu bagian per tipe kamar. */
-export function PanelFoto({ idPenginapan, fotoPenginapan, kamar, onSesiHabis }: { idPenginapan: number; fotoPenginapan: FotoAdmin[]; kamar: TipeKamarAdmin[]; onSesiHabis: () => void }) {
+export function PanelFoto({ idPenginapan, fotoPenginapan, kamar, onSesiHabis, onBerubah }: { idPenginapan: number; fotoPenginapan: FotoAdmin[]; kamar: TipeKamarAdmin[]; onSesiHabis: () => void; onBerubah?: () => void }) {
   return (
     <section aria-label="Foto" className="space-y-3">
       <h2 className="text-sm font-semibold">Foto</h2>
-      <BagianFoto judul="Foto penginapan" target={{ jenis: 'penginapan', id: idPenginapan }} awal={fotoPenginapan} onSesiHabis={onSesiHabis} />
+      <BagianFoto judul="Foto penginapan" target={{ jenis: 'penginapan', id: idPenginapan }} awal={fotoPenginapan} onSesiHabis={onSesiHabis} onBerubah={onBerubah} />
       {kamar.map((k) => (
-        <BagianFoto key={k.id} judul={k.name} target={{ jenis: 'kamar', id: idPenginapan, kamarId: k.id }} awal={k.photos} onSesiHabis={onSesiHabis} />
+        <BagianFoto key={k.id} judul={k.name} target={{ jenis: 'kamar', id: idPenginapan, kamarId: k.id }} awal={k.photos} onSesiHabis={onSesiHabis} onBerubah={onBerubah} />
       ))}
     </section>
   )
