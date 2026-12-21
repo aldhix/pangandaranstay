@@ -70,7 +70,8 @@ test('Tolak dengan alasan → label Ditolak + alasan tampil', async ({ page }) =
   })
 
   await page.goto('/admin/penginapan/31')
-  await page.getByRole('button', { name: 'Tolak' }).click()
+  await page.getByRole('button', { name: 'Aksi lain' }).click()
+  await page.getByRole('menuitem', { name: 'Tolak' }).click()
   await page.getByLabel(/Alasan penolakan/).fill('Foto buram')
   await page.getByRole('dialog').getByRole('button', { name: 'Tolak' }).click()
   await expect(page.getByText('Ditolak', { exact: true })).toBeVisible()

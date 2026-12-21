@@ -26,6 +26,9 @@ Route::prefix('admin')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/accommodations', [AccommodationController::class, 'index']);
         Route::get('/accommodations/{id}', [AccommodationController::class, 'show'])->whereNumber('id');
+        Route::post('/accommodations', [AccommodationController::class, 'store']);
+        Route::put('/accommodations/{id}', [AccommodationController::class, 'update'])->whereNumber('id');
+        Route::delete('/accommodations/{id}', [AccommodationController::class, 'destroy'])->whereNumber('id');
         Route::post('/accommodations/{id}/publish', [AccommodationController::class, 'publish'])->whereNumber('id');
         Route::post('/accommodations/{id}/reject', [AccommodationController::class, 'reject'])->whereNumber('id');
         Route::post('/accommodations/{id}/draft', [AccommodationController::class, 'draft'])->whereNumber('id');

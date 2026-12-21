@@ -39,10 +39,10 @@ class PublishRules
         if (! is_array($a->images) || $a->images === []) {
             $missing[] = 'Minimal 1 foto penginapan';
         }
-        $kamarLengkap = $a->roomTypes->contains(fn ($r) => $r->capacity > 0
+        $kamarLengkap = $a->roomTypes->isNotEmpty() && $a->roomTypes->every(fn ($r) => $r->capacity > 0
             && $r->price_weekday > 0 && $r->price_weekend > 0 && $r->price_holiday > 0);
         if (! $kamarLengkap) {
-            $missing[] = 'Minimal 1 tipe kamar lengkap (kapasitas + 3 tarif)';
+            $missing[] = 'Setiap tipe kamar lengkap (kapasitas + 3 tarif)';
         }
 
         return $missing;

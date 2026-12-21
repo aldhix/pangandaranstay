@@ -1,7 +1,7 @@
 import { RotateCw, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ambilPenginapanUbah, GalatAksi, GalatSesi, simpanPenginapan } from '../../api/admin.ts'
+import { ambilPenginapanUbah, GalatAksi, GalatForm, GalatSesi, simpanPenginapan } from '../../api/admin.ts'
 import { ambilOpsiFilter } from '../../api/katalog.ts'
 import { Skeleton } from '../../components/Skeleton.tsx'
 import { KerangkaWizard } from '../../components/wizard/KerangkaWizard.tsx'
@@ -14,6 +14,17 @@ import type { DrafPengajuan, KamarDraf, OpsiKatalog } from '../../types/api.ts'
 
 const NAMA_LANGKAH = ['Info dasar', 'Lokasi & kontak', 'Fasilitas', 'Tipe kamar', 'Periksa & simpan']
 const JUMLAH = NAMA_LANGKAH.length
+
+/** Langkah pertama yang berisi isian bergalat (agar pesannya terlihat). */
+function langkahGalat(g: Galat, d: DrafPengajuan): number | null {
+  const kunci = Object.keys(g)
+  const di = (...nama: string[]) => kunci.some((k) => nama.includes(k))
+  if (di('nama', 'kategori', 'kawasan', 'deskripsi')) return 1
+  if (di('alamat', 'mapsUrl', 'namaPj', 'whatsapp')) return 2
+  if (di('fasilitas')) return 3
+  if (kunci.some((k) => d.kamar.some((m) => k.startsWith(`kamar.${m.uid}.`)))) return 4
+  return null
+}
 
 const awal = (): DrafPengajuan => ({ namaPj: '', whatsapp: '', nama: '', kategori: '', kawasan: '', deskripsi: '', alamat: '', mapsUrl: '', fasilitas: [], kamar: [kamarBaru()], setuju: false })
 
@@ -75,7 +86,7 @@ export default function FormPenginapan() {
     let batal = false
     const ctrl = new AbortController()
     setGagalMuat(null)
-    const muatData = nomor === null ? Promise.resolve(null) : ambilPenginapanUbah(nomor)
+    const muatData = nomor === null ? Promise.resolve(null) : ambilPenginapanUbah(nomor, ctrl.signal)
     Promise.all([ambilOpsiFilter(ctrl.signal), muatData])
       .then(([o, u]) => {
         if (batal) return
@@ -154,7 +165,13 @@ export default function FormPenginapan() {
     } catch (e) {
       if (saya !== urut.current) return
       if (e instanceof GalatSesi) navigate('/admin/login', { replace: true })
-      else setGalatKirim(e instanceof GalatAksi ? e.message : 'Gagal menyimpan. Isian Anda aman, silakan coba lagi.')
+      else if (e instanceof GalatForm) {
+        setGalatKirim(e.message)
+        setGalat(e.galat)
+        const l = langkahGalat(e.galat, d)
+        if (l) setLangkah(l)
+        fokusKamarBermasalah(e.galat, d)
+      } else setGalatKirim(e instanceof GalatAksi ? e.message : 'Gagal menyimpan. Isian Anda aman, silakan coba lagi.')
     } finally {
       sedangKirim.current = false
       if (saya === urut.current) setMengirim(false)

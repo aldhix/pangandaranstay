@@ -29,12 +29,18 @@ class StoreSubmissionRequest extends FormRequest
     {
         $wa = $this->input('whatsapp_number');
         if (is_string($wa)) {
-            $clean = preg_replace('/[\s-]+/', '', $wa);
-            if (preg_match('/^(?:\+62|62|0)(8\d+)$/', $clean, $m)) {
-                $clean = '62'.$m[1];
-            }
-            $this->merge(['whatsapp_number' => $clean]);
+            $this->merge(['whatsapp_number' => self::normalizeWhatsapp($wa)]);
         }
+    }
+
+    public static function normalizeWhatsapp(string $wa): string
+    {
+        $clean = preg_replace('/[\s-]+/', '', $wa);
+        if (preg_match('/^(?:\+62|62|0)(8\d+)$/', $clean, $m)) {
+            $clean = '62'.$m[1];
+        }
+
+        return $clean;
     }
 
     public function rules(): array

@@ -135,7 +135,7 @@ class AdminAccommodationTest extends TestCase
 
         $this->getJson("/api/admin/accommodations/{$a->id}")->assertOk()->assertJsonPath('data.missing', [
             'Deskripsi', 'Alamat', 'Nomor WhatsApp', 'Tautan Google Maps',
-            'Minimal 1 foto penginapan', 'Minimal 1 tipe kamar lengkap (kapasitas + 3 tarif)',
+            'Minimal 1 foto penginapan', 'Setiap tipe kamar lengkap (kapasitas + 3 tarif)',
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreSubmissionRequest;
 use App\Models\Accommodation;
 use App\Models\RoomType;
 use App\Services\PhotoStorage;
+use App\Support\Slug;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
@@ -113,11 +114,6 @@ class SubmissionController extends Controller
 
     private function uniqueSlug(string $name, int $attempt): string
     {
-        $base = Str::limit(Str::slug($name), 150, '') ?: 'penginapan';
-        if ($attempt === 0 && ! Accommodation::query()->where('slug', $base)->exists()) {
-            return $base;
-        }
-
-        return $base.'-'.Str::lower(Str::random(6));
+        return Slug::unique($name, $attempt);
     }
 }
