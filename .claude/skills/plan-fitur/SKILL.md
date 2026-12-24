@@ -19,9 +19,12 @@ Isi plan:
 
 **Kontrak API** (wajib sebelum kode backend, hanya endpoint fitur ini). **UI dulu**: fitur bertampilan → bagian ini ditulis di langkah 4b, setelah owner `setuju` UI, diturunkan dari data tiruan yang disetujui (field, status, daftar, error yang tampil); sebelum itu cukup judul `## Kontrak API (ditulis setelah UI disetujui)`. Fitur tanpa tampilan → ditulis sekarang. Isi: endpoint, body, parameter query (filter, cari, sort, paginasi), response + meta, error (tiap kode error = contoh JSON lengkap; mock frontend menyalinnya); data acuan (daftar pilihan, warna, status) satu sumber: API mengirim nilainya, web tidak menyalin; yang tidak ada di kontrak tidak dipakai, berubah → perbarui plan dulu. Ringkas: satu contoh JSON per respons, tanpa penjelasan berulang.
 
-Lalu kirim ke owner (hemat token, tanpa mengulang): path plan + kriteria terima + daftar layar (atau daftar endpoint) + estimasi; desain sudah ada di chat, isi plan lain dibaca di file. Fitur baru **tanpa tampilan** → **Tunggu persetujuan owner** ("setuju"/"ok"). Fitur **bertampilan** → langsung langkah 4a (UI data tiruan); `setuju` diminta atas UI yang sudah dicoba owner, dan berlaku juga untuk plan. Pesan ke owner saat UI siap: format 3 baris di CLAUDE.md (Gaya respons 4).
+Lalu kirim ke owner (hemat token, tanpa mengulang): path plan + kriteria terima + daftar layar (atau daftar endpoint) + estimasi; desain sudah ada di chat, isi plan lain dibaca di file. Baris pertama = **label giliran** (CLAUDE.md, Gaya respons 5):
+- Fitur baru **tanpa tampilan** → `✅ RENCANA SIAP: giliran Anda`, lalu **Tunggu persetujuan owner** (`setuju`/`ok`).
+- Fitur **bertampilan** → `⏳ SEDANG DIKERJAKAN: belum perlu dijawab`, langsung langkah 4a; pesan ini tidak menyebut persetujuan sama sekali. Subagen/revisi masih jalan → label tetap ⏳.
+- Sebelum `✅ UI SIAP DICOBA: giliran Anda`: cek sendiri tiap layar terhadap `docs/kit/DESAIN.md` + `## Selera owner`; data tiruan realistis (nama panjang, daftar penuh, kosong, error) agar owner menilai tampilan yang sebenarnya. `setuju` sesudah label ini berlaku untuk UI + plan.
 
 ## Fitur berkelompok (owner ketik `fitur berkelompok` atau minta)
 - Syarat: 2–3 fitur kecil (≤ ±30 menit Claude), tidak saling membutuhkan, tanpa auth/pembayaran; ragu → fitur biasa.
-- Satu branch `feat/F05-F07-<nama>` (kolom Branch semua barisnya sama), satu brainstorming + plan + persetujuan (syarat file bersama dan format: bagian berkelompok di template).
+- Satu branch `feat/F05-F07-<nama>` (kolom Branch semua barisnya sama), satu brainstorming (tetap maks. 1 pertanyaan) + plan + persetujuan (syarat file bersama dan format: bagian berkelompok di template).
 - Langkah 4 per fitur berurutan (UI semua fitur boleh disetujui sekaligus), lalu langkah 5–6 sekali; satu laporan, checklist per fitur. Satu fitur ditunda → tanya owner.

@@ -25,6 +25,7 @@ File ini diperbarui oleh `scripts/upgrade-kit.sh`; jangan diedit (catatan projec
 | Push ke `production` = rilis | Claude tidak bisa push, deploy, atau commit kode ke `main`/`production` (hanya `docs/KEPUTUSAN.md` lewat `save.sh`). Push hanya Anda. |
 | Secret bocor | Setiap commit diperiksa otomatis. Claude tidak bisa membaca/menulis `.env` berisi secret; `.env.example` (tanpa secret) boleh. |
 | Tampilan sering berubah, backend ikut dibongkar | **UI dulu** (v1.7.0): tampilan dibuat dengan data tiruan dan Anda `setuju` dulu, baru Kontrak API dan backend dibuat. |
+| Hasil sesuai PRD, tapi tidak sesuai harapan | Keinginan terbaru Anda menang atas PRD. Claude meninjau PRD sebelum tiap fitur dan mencatat koreksi selera Anda. |
 | Kualitas kode | Tiap fitur punya kriteria terima + test, test UI di browser (Playwright) untuk fitur bertampilan, review ringan (termasuk keamanan dan migrasi DB), lalu `scripts/check.sh` (test + typecheck + lint + build + test UI). |
 
 **Istilah:**
@@ -292,14 +293,14 @@ Yang dilakukan skrip: ambil kit terbaru (`git pull`), buat branch dari branch st
 
 | Saat | Yang Anda lakukan |
 |---|---|
-| Fitur baru (F00 setup, lalu F01, F02, …) | Jawab maks. 3 pertanyaan. Fitur **bertampilan** (UI dulu, v1.7.0): baca rencana singkat, lalu coba tampilannya (baris di bawah) dan ketik `setuju` atas tampilan itu. Fitur **tanpa tampilan**: baca rencana + kriteria terima + Kontrak API, ketik `setuju`. Subfitur (tambahan kecil ≤ ±45 menit atas fitur yang sudah di staging/rilis) / fix kecil / UI kecil: langsung dikerjakan di chat, tanpa rencana dan tanpa `setuju`; lebih besar atau mengubah alur = fitur baru. Jalur yang dipilih Claude terlihat di baris Estimasi. |
+| Fitur baru (F00 setup, lalu F01, F02, …) | Baca saran Claude: bagian PRD yang berisiko meleset + rekomendasinya, maks. 1 pertanyaan. Cocok semua → balas `ok`. Setelah itu ikuti **label giliran** di bawah: ⏳ = tunggu saja, ✅ = giliran Anda. Subfitur (tambahan kecil ≤ ±45 menit atas fitur yang sudah di staging/rilis) / fix kecil / UI kecil: langsung dikerjakan di chat, tanpa rencana dan tanpa `setuju`; lebih besar atau mengubah alur = fitur baru. Jalur yang dipilih Claude terlihat di baris Estimasi. |
 | F00 project web + API | Pilih A (satu domain) atau B (dua layanan). Detail: `docs/kit/STAGING.md` Langkah 0. |
 | Fitur butuh fitur lain yang belum di staging | Biasanya diminta UAT + `ke staging` fitur itu dulu. |
-| Fitur bertampilan: **UI dulu** (v1.7.0) | 1) Claude membuat tampilan dulu dengan **data tiruan** (data pura-pura, belum ada backend). Claude mengirim 3 baris: `Layar: …` · `Coba: scripts/dev.sh → <URL>` · `Balas setuju atau sebut yang diubah`. 2) Anda coba, minta ubah sampai pas (yang diubah hanya tampilan, langsung di chat, jadi hemat kuota). 3) Ketik `setuju` (Claude mencatat versi tampilan ini di plan). 4) Baru setelah itu Claude menulis **Kontrak API** (diturunkan dari tampilan yang Anda setujui), backend, menyambungkan tampilan ke backend, lalu test (sekali tulis). 5) Anda uji lokal seperti biasa. Tampilan berupa alur (wizard, form bertahap): Claude juga menanyakan contoh aplikasi atau screenshot acuan. Ubah tampilan setelah `setuju`: kontrak dan test ikut diperbarui. |
+| Fitur bertampilan: **UI dulu** (v1.7.0) | 1) Claude membuat tampilan dulu dengan **data tiruan** (data pura-pura, belum ada backend). Selama itu pesannya berlabel ⏳, tidak perlu dijawab. Selesai → pesan `✅ UI SIAP DICOBA: giliran Anda` berisi daftar layar dan cara mencoba. 2) Anda coba, minta ubah sampai pas (yang diubah hanya tampilan, langsung di chat, jadi hemat kuota). 3) Ketik `setuju` (Claude mencatat versi tampilan ini di plan). 4) Baru setelah itu Claude menulis **Kontrak API** (diturunkan dari tampilan yang Anda setujui), backend, menyambungkan tampilan ke backend, lalu test (sekali tulis). 5) Anda uji lokal seperti biasa. Tampilan berupa alur (wizard, form bertahap): Claude juga menanyakan contoh aplikasi atau screenshot acuan. Ubah tampilan setelah `setuju`: kontrak dan test ikut diperbarui. |
 | Mau mengubah fitur yang belum `ke staging` | Bilang saja perubahannya. Claude memperbaiki di branch yang sama (bukan subfitur baru), lalu Anda uji ulang. Bila alur, data, atau tampilan yang sudah disetujui berubah, Claude memperbarui rencana dan meminta `setuju` lagi. |
 | Fitur dibatalkan / perubahan mengenai 2 fitur atau lebih | Claude membuat analisis dampak dulu (`docs/AUDIT-<tanggal>.md`): apa saja yang terkena + usulan perubahan kartu. Ketik `setuju`, baru lanjut. Perubahan satu fitur saja: cukup revisi (baris di atas) atau subfitur. |
 | Setelah PRD dianalisis | Buka **chat baru** untuk F00 (ketik `lanjut`), agar PRD yang sudah dibaca tidak ikut terkirim terus. Tiap kartu menyebut bagian PRD-nya (mis. `PRD §3.2`); Claude hanya membaca bagian itu. Kartu dibagi: fitur `MVP:` (alur utama dengan data contoh dari seeder, termasuk akun login contoh; tanpa layar kelola) dikerjakan dulu, fitur `Kelola:` (master data, CRUD admin, pengaturan) belakangan. Uji MVP di staging; konsep berubah → cukup ubah fitur MVP. Sudah pas → ketik `MVP oke`, baru fitur Kelola dikerjakan. |
-| Fitur bertampilan | Claude bertanya sekali saja (maks. 3 pertanyaan): tugas utama layar itu dan apa yang bisa dibuang; pengguna diambil dari `docs/KEPUTUSAN.md` (belum ada → ikut ditanya). Aturan bisnis ditulis sebagai contoh kasus ("Bila …, maka …"), ditambah **kasus uji** (mis. siswa membuka halaman guru → ditolak); cek dan koreksi sebelum `setuju`. Tampilan mengikuti **Prinsip desain tetap** di bawah. |
+| Fitur bertampilan | Claude menyarankan tugas utama layar itu dan apa yang bisa dibuang; pengguna diambil dari `docs/KEPUTUSAN.md`. Aturan bisnis ditulis sebagai contoh kasus ("Bila …, maka …"), ditambah **kasus uji** (mis. siswa membuka halaman guru → ditolak); cek dan koreksi sebelum `setuju`. Tampilan mengikuti **Prinsip desain tetap** di bawah. |
 | Fitur siap UAT | Pekerjaan sudah tersimpan otomatis. Buka chat baru, ketik `lanjut` (tidak perlu `checkpoint`). Satu chat per fitur membuat Claude tetap paham konteks dan tetap berbahasa Indonesia. |
 | Ada variabel env baru | Buat `.env` sekali dengan perintah dari Claude (`cp .env.example .env`), isi nilainya, ketik `sudah`. Daftar variabel: tabel `docs/DEPLOYMENT.md`. |
 | Laporan selesai | UAT lokal: lihat Alur rilis di bawah. |
@@ -308,7 +309,7 @@ Yang dilakukan skrip: ambil kit terbaru (`git pull`), buat branch dari branch st
 
 | Subagen | Model | Tugas | Kapan |
 |---|---|---|---|
-| `backend` | Sonnet | Kode aplikasi `api` (Laravel = PHP; Node, mis. Hono = TypeScript) + test | Fitur besar; fitur bertampilan baru setelah Anda `setuju` UI; jalan di latar belakang |
+| `backend` | Sonnet | Kode aplikasi `api` (Laravel = PHP; Node, mis. Hono = TypeScript; Axum = Rust) + test | Fitur besar; fitur bertampilan baru setelah Anda `setuju` UI; jalan di latar belakang |
 | `frontend` | Sonnet | Kode aplikasi `web` (React + TypeScript) + test | Fitur besar: membangun UI data tiruan (revisi Anda dikerjakan chat utama), lalu menyambung API bersamaan dengan `backend` (paralel) |
 | `reviewer` | Opus | Review ringan (logika, struktur, UI, keamanan); hanya membaca | Setelah `backend` dan `frontend` selesai dan test lulus |
 
@@ -328,7 +329,7 @@ Sumber: [dokumentasi subagen Claude Code](https://code.claude.com/docs/en/sub-ag
 |---|---|
 | Syarat | Tiap fitur kecil (±30 menit Claude), tidak saling membutuhkan, bukan login/pembayaran. File yang sama hanya boleh ditambah baris kecil (mis. 1 baris route atau menu). Claude ragu → dikerjakan satu per satu. |
 | Branch | **Satu** branch untuk paket, mis. `feat/F05-F07-siswa-jurusan`. Di papan, field Branch ketiga kartunya sama. Pola tetap: branch paket → `main` (staging) → `production`. |
-| Persetujuan | Satu kali tanya jawab (maks. 3 pertanyaan untuk semua fitur), satu plan berisi bagian per fitur + daftar file yang disentuh, satu `setuju`. |
+| Persetujuan | Satu kali tanya jawab (maks. 1 pertanyaan untuk semua fitur), satu plan berisi bagian per fitur + daftar file yang disentuh, satu `setuju`. |
 | Pengerjaan | Fitur dikerjakan berurutan di branch yang sama (tiap fitur disimpan sendiri), lalu satu review dan satu `scripts/check.sh`. |
 | Uji | Satu kali: `git checkout <branch paket>` → `scripts/dev.sh` → centang checklist yang dikelompokkan per fitur. |
 | Ada yang gagal | Claude memperbaiki di branch yang sama, Anda uji lagi. Mau menunda satu fitur saja? Bilang ke Claude; Claude menjelaskan pilihannya dulu (fitur itu dibatalkan dari paket). |
@@ -342,7 +343,34 @@ Kenapa satu branch, bukan satu branch per fitur? Bila tiap fitur punya branch se
 
 **Aplikasi 3D (v1.4.13):** hanya bila project Anda menampilkan model 3D di browser (three.js + file `.glb` dari Blender). Claude lalu mengikuti [docs/kit/3D.md](3D.md): app `anim` (Python + Blender) dan `web`, F00 3D (lembar kontak karakter untuk Anda pilih), F01 gerbang (satu karakter + satu gerakan harus Anda setujui dulu), dan ekspor yang otomatis gagal bila tangan/badan menembus benda. Blender dipasang sekali di VPS (perintah di 3D.md bagian 2); `preflight.sh` memberi WARN bila belum ada. Project non-3D tidak terpengaruh.
 
-**Bahasa pemrograman (v1.4.9):** project baru memakai **TypeScript** untuk frontend React dan backend Node (mis. Hono); Laravel tetap PHP. TypeScript menangkap salah ketik nama field atau tipe data sebelum aplikasi dijalankan. Project lama berbahasa JavaScript tetap jalan; pindah ke TypeScript dikerjakan sebagai fitur terpisah.
+**Pilihan API (v1.8.0):** dipilih sekali saat F00. Boleh lebih dari satu dalam satu project. Project yang sudah jalan tidak berubah.
+
+| Pilihan | Bahasa | Database dan deploy bawaan | Cocok untuk |
+|---|---|---|---|
+| Laravel | PHP | MySQL, Laravel Cloud | Aplikasi umum: login, admin, laporan, antrean. Paling cepat dikerjakan Claude. |
+| Hono | TypeScript | Firestore, Google Cloud Run | API ringan, mis. layanan kecil atau webhook. |
+| Axum | Rust | PostgreSQL, Laravel Cloud | API yang harus sangat cepat dan hemat memori. Menulis kode dan build lebih lama daripada Laravel/Hono. |
+
+**Memakai Axum (Rust):** Claude memasang kerangka dari `.kit/templates/axum` dan mengikuti [docs/kit/AXUM.md](AXUM.md). Yang Anda siapkan sekali per komputer:
+
+1. Pasang Rust.
+   - VPS Ubuntu:
+     ```bash
+     sudo apt install -y build-essential
+     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+     ```
+   - Windows: unduh dan jalankan `rustup-init.exe` dari <https://rustup.rs>, ikuti pilihan bawaan (termasuk pemasangan *Visual Studio C++ Build Tools* bila diminta).
+2. Tutup lalu buka lagi terminal, cek: `cargo --version`. Hasil yang benar: `cargo 1.94` atau lebih baru. Lebih lama → `rustup update`.
+3. Nyalakan PostgreSQL (butuh Docker): jalankan perintah baris **PostgreSQL** di tabel "Database untuk test bersamaan" di bawah. Untuk Axum ini **wajib**, karena semua test memakai PostgreSQL sungguhan.
+4. Buat database untuk uji lokal (ganti `nama_database`, sama dengan yang di `.env`):
+   ```bash
+   docker exec test-postgres createdb -U postgres nama_database
+   ```
+   Hasil yang benar: tidak ada tulisan apa pun.
+
+Folder `target/` (hasil build) bisa beberapa GB. Disk penuh → jalankan `cargo clean` di folder API. Deploy: [STAGING.md](STAGING.md) bagian "Laravel Cloud (Axum API)".
+
+**Bahasa pemrograman (v1.4.9):** project baru memakai **TypeScript** untuk frontend React dan backend Node (mis. Hono); Laravel tetap PHP dan Axum memakai Rust. TypeScript menangkap salah ketik nama field atau tipe data sebelum aplikasi dijalankan. Project lama berbahasa JavaScript tetap jalan; pindah ke TypeScript dikerjakan sebagai fitur terpisah.
 
 **Database untuk test bersamaan:** bila dua orang/tab menyimpan data yang sama di detik yang sama, test-nya harus jalan di **jenis database yang sama dengan production**. SQLite (database test bawaan Laravel) memproses permintaan satu per satu, jadi masalah yang muncul di MySQL production tidak pernah tertangkap. Jenis database dibaca Claude dari `depends_on` app di `PROJECT.yaml` (mis. `depends_on: [mysql]`). Bila database itu belum ada di komputer Anda, test dilewati dan laporan Claude memuat label `belum teruji bersamaan`: artinya `reviewer` sudah memeriksa kodenya secara manual, tapi belum diuji sungguhan.
 
@@ -369,6 +397,24 @@ Pasang browser-nya sekali per project (±300 MB). Claude menyiapkan paketnya di 
 
 **Fitur yang punya status** (mis. draf, terjadwal, terbit): rencana memuat tabel **status × tombol/label** (tombol dan label apa yang muncul di tiap status). Cek tabel ini sebelum `setuju`; tiap barisnya diuji.
 
+**Label giliran (v1.9.0):** baris pertama pesan Claude memberi tahu apakah Anda perlu menjawab. Cukup baca baris itu.
+
+| Baris pertama | Artinya | Yang Anda lakukan |
+|---|---|---|
+| `⏳ SEDANG DIKERJAKAN: belum perlu dijawab` | Rencana, tampilan, atau revisi masih dikerjakan. | Tunggu. Mau mengubah sesuatu? Boleh langsung bilang. |
+| `✅ UI SIAP DICOBA: giliran Anda` | Semua layar selesai dan tersimpan. | Coba dulu, lalu ketik `setuju` atau sebut yang diubah. |
+| `✅ RENCANA SIAP: giliran Anda` | Fitur tanpa tampilan: rencana siap dibaca. | Baca, lalu ketik `setuju` atau sebut yang diubah. |
+
+Terlanjur mengetik `setuju` saat masih ⏳? Aman: belum berlaku, backend tidak dimulai. Setelah revisi, Claude mengirim label ✅ baru.
+
+**Keinginan Anda menang (v1.9.0):**
+
+| Hal | Aturannya |
+|---|---|
+| Anda minta hal yang berbeda dari PRD | Claude mengikuti Anda dan memperbarui PRD. Dampak besar (mis. data hilang) → Claude memperingatkan 1 baris dulu. |
+| Koreksi selera, mis. "tombol terlalu besar" | Dicatat di `docs/KEPUTUSAN.md` bagian **Selera owner** (maks. 10 baris), dipakai di fitur berikutnya. Claude menulis `Dicatat: …`. Salah catat? Ketik mis. `hapus dari selera: tombol kecil`. |
+| Pertanyaan | Claude memberi saran dulu, maks. 1 pertanyaan per balasan. `ok` = pakai saran. |
+
 Agar Claude paham sejak awal, tulis pengguna aplikasi Anda di `docs/KEPUTUSAN.md`, mis. `Pengguna utama: guru dan siswa, sebagian besar lewat HP.`
 
 **Cek skill benar-benar dipakai:** di layar Claude Code muncul baris seperti `Skill(brainstorming-ringkas)` atau `Skill(plan-fitur)` (dan `frontend-design` di subagen `frontend` untuk halaman baru), dan laporan Claude diawali `Skill dipakai: ...`. Bila tidak muncul, ketik: `ikuti alur per fitur di CLAUDE.md`.
@@ -392,10 +438,10 @@ Persiapan (sekali per project, ±10 menit):
 
 1. VPS dan Windows (Git Bash), sekali per komputer: beri izin papan ke `gh`.
    ```bash
-   gh auth refresh -s project
+   gh auth refresh -s project,read:org
    ```
    Buka link yang tampil, masukkan kodenya. Hasil yang benar: `✓ Authentication complete`.
-2. Buat token untuk GitHub Actions: buka https://github.com/settings/tokens → **Generate new token (classic)** → Note: `papan-fitur` → centang `project` dan `repo` → **Generate token** → salin (diawali `ghp_`). Token bawaan Actions tidak bisa membuka papan milik akun pribadi; token fine-grained juga belum mendukungnya.
+2. Buat token untuk GitHub Actions: buka https://github.com/settings/tokens → **Generate new token (classic)** → Note: `papan-fitur` → centang **tiga** izin: `repo`, `project`, dan `read:org` (ada di dalam grup `admin:org`; centang `read:org` saja) → **Generate token** → salin (diawali `ghp_`). Token bawaan Actions tidak bisa membuka papan milik akun pribadi; token fine-grained juga belum mendukungnya. `read:org` tetap wajib walau papan milik akun pribadi: `gh` memeriksa jenis pemilik (akun pribadi atau organisasi) dan tanpa izin ini gagal dengan pesan `unknown owner type`.
    Sumber: https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions
 3. Simpan token sebagai secret repo (ganti `<nama-repo>`), tempel token saat diminta:
    ```bash
@@ -407,7 +453,16 @@ Persiapan (sekali per project, ±10 menit):
 
 Project lama (dari kit ≤ 1.5.0 dengan `docs/ROADMAP.md`): jalankan `upgrade-kit.sh` seperti biasa, lakukan langkah 1–3 di atas, lalu di branch upgrade ketik ke Claude `buat papan`. Semua baris ROADMAP jadi kartu sesuai statusnya (`belum` → To Do, `sedang` → Progress, `UAT lokal` → Review, `staging` → Staging, `rilis`/`batal` → Done), lalu `docs/ROADMAP.md` dihapus. Lanjutkan langkah 5, lalu `ke staging`.
 
-Papan gagal dibaca (internet putus, izin belum diberi) → Claude tetap bekerja dan menyebutnya di laporan. Token kedaluwarsa → GitHub mengirim email "workflow failed"; ulangi langkah 2–3.
+Papan gagal dibaca (internet putus, izin belum diberi) → Claude tetap bekerja dan menyebutnya di laporan. Kartu tidak pindah ke Staging/Done → buka tab **Actions** di repo → run **papan-fitur** terakhir. Arti pesannya:
+
+| Pesan | Artinya | Perbaikan |
+|---|---|---|
+| `Secret PROJECT_TOKEN belum diisi` (kuning) | Secret belum dibuat | Langkah 2–3 |
+| `PROJECT_TOKEN tidak valid` | Token salah tempel, kedaluwarsa, atau dicabut | Langkah 2–3 (token baru) |
+| `PROJECT_TOKEN tidak valid atau kurang izin read:org` (atau `project`) | Izin token kurang | Langkah 2–3, centang ketiga izin |
+| `PROJECT_TOKEN bukan token classic` | Token fine-grained | Langkah 2–3, pilih **classic** |
+
+Setelah secret diganti: run yang gagal → **Re-run jobs**. Hasil yang benar: run hijau, kartu pindah. Token kedaluwarsa → GitHub juga mengirim email "workflow failed".
 
 ### Alur rilis (Claude menyiapkan, Anda push)
 
@@ -434,6 +489,8 @@ Skrip berhenti aman bila ada perubahan belum disimpan atau konflik; tidak ada ya
 | `Commit ditolak: terdeteksi kemungkinan secret` | Hapus secret dari file. Simpan di `.env` (tidak ikut commit). |
 | `⚠ Ada perubahan migrasi database` (dari `promote.sh`) | Struktur database berubah saat deploy. Saat `rilis`: backup database production dulu, lalu push. |
 | `composer.lock butuh PHP ≥ …` (WARN preflight) | Ketik ke Claude: `samakan versi PHP di composer.json`. |
+| `cargo tidak ditemukan` / `Cargo.lock belum di-commit` (WARN preflight) | Pasang Rust: bagian 5 "Memakai Axum (Rust)". `Cargo.lock`: ketik ke Claude `commit Cargo.lock`. |
+| `Connection refused` saat test API Axum | Database test belum menyala: `docker start test-postgres`. Belum pernah dibuat → bagian 5 "Database untuk test bersamaan". |
 | `CONFLICT` saat `git merge` / `promote.sh` | Ketik ke Claude: `bantu selesaikan konflik merge`. |
 | `env() dipakai di luar config/` / `variabel belum ada di .env.example` (WARN preflight) | Ketik ke Claude: `rapikan konfigurasi env sesuai standar`. |
 | `WARN <file> juga diubah di <branch>` | Dua branch mengubah file yang sama. Promosikan satu per satu; branch kedua di-UAT lokal ulang sebelum `ke staging`. |
@@ -450,9 +507,9 @@ Skrip berhenti aman bila ada perubahan belum disimpan atau konflik; tidak ada ya
 | `.githooks/` | Secret scan saat commit. |
 | `.claude/` | Pengaman Claude Code (blokir push, deploy, commit/merge langsung di `main`/`production`, baca/tulis `.env` berisi secret) + subagen `agents/` (`backend`, `frontend`, `reviewer`) + skill kit `skills/` (`brainstorming-ringkas`, `plan-fitur`, `setup-proyek`; dibaca hanya saat dipakai). |
 | `docs/` | Dokumen project Anda (daftar fitur ada di papan GitHub Projects, bukan di sini): `KEPUTUSAN.md` (keputusan/preferensi Anda, dimuat otomatis oleh `CLAUDE.md`), `DEPLOYMENT.md`, `plans/`. |
-| `docs/kit/` | Panduan kit: `KIT-GUIDE.md` (panduan ini), `STAGING.md`, `DESAIN.md` (prinsip desain tetap), dan `3D.md` (khusus project 3D). Diperbarui `upgrade-kit.sh`; jangan diedit. |
+| `docs/kit/` | Panduan kit: `KIT-GUIDE.md` (panduan ini), `STAGING.md`, `DESAIN.md` (prinsip desain tetap), `3D.md` (khusus project 3D), dan `AXUM.md` (khusus API Axum). Diperbarui `upgrade-kit.sh`; jangan diedit. |
 | `apps/` | Kode aplikasi Anda, satu folder per aplikasi (mis. `apps/api`). Dibuat Claude di F00 dan dicatat di `PROJECT.yaml`. |
-| `.kit/` | Bahan kit: contoh `PROJECT.yaml` lengkap dan contoh plan + Kontrak API (`.kit/templates/`), test, `CHANGELOG.md`, cara menguji kit di `.kit/README.md`. Bukan bagian aplikasi Anda; boleh diabaikan. |
+| `.kit/` | Bahan kit: contoh `PROJECT.yaml` lengkap dan contoh plan + Kontrak API, kerangka API Axum (`.kit/templates/`), test, `CHANGELOG.md`, cara menguji kit di `.kit/README.md`. Bukan bagian aplikasi Anda; boleh diabaikan. |
 
 ### Isi `scripts/`
 

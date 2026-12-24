@@ -50,7 +50,7 @@ if [ "$1" = production ]; then
     die "branch sumber '$src' tidak ditemukan" 1
   fi
   # Commit lokal yang belum di-push hanya boleh berisi KEPUTUSAN (kode harus sudah diuji di staging).
-  if remote_has "$src" && git diff --name-only "origin/$src" HEAD | grep -qvxF 'docs/KEPUTUSAN.md'; then
+  if remote_has "$src" && git diff --name-only "origin/$src" HEAD | grep -vxF 'docs/KEPUTUSAN.md' >/dev/null; then
     back; die "'$src' lokal punya kode yang belum di-push (belum diuji di staging). Owner: git push origin $src, uji staging, lalu ketik rilis lagi." 1
   fi
   remote_has "$src" && [ -n "$(git rev-list "origin/$src..HEAD")" ] && stg_commit=1

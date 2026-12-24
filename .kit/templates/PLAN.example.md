@@ -32,7 +32,7 @@ Checklist: hak akses (peran lain, data orang lain, akun nonaktif/arsip) · isian
 - Klik "Keluarkan" dua kali cepat → 1 permintaan, tombol nonaktif.
 
 ## Task (15–30 menit, file + test)
-1. frontend (4a): `Students.tsx` + data tiruan `src/mocks/students.ts` lewat `src/api/students.ts`, test render. Tunggu `setuju`.
+1. frontend (4a): `Students.tsx` + data tiruan `src/mocks/students.ts` lewat `src/api/students.ts`, test render. Kirim `✅ UI SIAP DICOBA`, tunggu `setuju`.
 2. sesi utama (4b): Kontrak API di bawah, dari data tiruan yang disetujui.
 3. backend (4c): `GET /api/students` — `StudentController`, `StudentIndexRequest`, `StudentService` + Feature test.
 4. frontend (4c, paralel): sambung `src/api/students.ts`, hapus data tiruan, tipe di `src/types/api.ts`, test + `e2e/students.spec.ts`.

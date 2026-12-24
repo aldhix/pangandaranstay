@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Papan fitur (GitHub Projects) pengganti docs/ROADMAP.md. Butuh gh ≥ 2.31 + izin `project`
-# (sekali: gh auth refresh -s project). Papan dicatat di PROJECT.yaml (board.owner, board.number).
+# Papan fitur (GitHub Projects) pengganti docs/ROADMAP.md. Butuh gh ≥ 2.31 + izin `project` dan `read:org`
+# (sekali: gh auth refresh -s project,read:org). Papan dicatat di PROJECT.yaml (board.owner, board.number).
 # Kartu = draft item berjudul "<No> <Fitur>" (mis. "F01 MVP: Absensi (PRD §3.2)"), field Estimasi + Branch.
 # Pemakaian:
 #   scripts/board.sh buat                               → buat papan + kolom + field (sekali per project;
@@ -15,7 +15,24 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 COLUMNS=("Backlog" "To Do" "Progress" "Review" "Staging" "Done")
-AUTH_HINT="Cek internet dan login gh: gh auth status; izin papan (sekali): gh auth refresh -s project"
+AUTH_HINT="Cek internet dan login gh: gh auth status; izin papan (sekali): gh auth refresh -s project,read:org"
+TOKEN_FIX="Buat ulang token classic (centang repo, project, read:org) lalu simpan lagi sebagai secret PROJECT_TOKEN: docs/kit/KIT-GUIDE.md bagian Papan fitur."
+[ -n "${GITHUB_ACTIONS:-}" ] && AUTH_HINT="Cek secret PROJECT_TOKEN. $TOKEN_FIX"
+gh_error() { [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=PROJECT_TOKEN::$1"; die "$1" 1; }
+
+# token_check (GitHub Actions) → token dicek dulu agar pesan jelas, bukan "unknown owner type" dari gh.
+# gh membaca jenis pemilik papan (akun pribadi/organisasi) sekaligus → butuh read:org walau papan milik akun pribadi.
+token_check() {
+  local out scopes s miss=""
+  out="$(gh api -i user 2>&1)" || gh_error "PROJECT_TOKEN tidak valid (salah tempel, kedaluwarsa, atau dicabut). $TOKEN_FIX"
+  scopes="$(printf '%s\n' "$out" | tr -d '\r' | sed -n 's/^[Xx]-[Oo][Aa][Uu][Tt][Hh]-[Ss][Cc][Oo][Pp][Ee][Ss]: *//p' | head -1)"
+  [ -n "$scopes" ] || gh_error "PROJECT_TOKEN bukan token classic (fine-grained belum bisa membuka papan). $TOKEN_FIX"
+  scopes=" $(printf '%s' "$scopes" | tr -d ' ' | tr ',' ' ') "
+  [[ "$scopes" == *" project "* ]] || miss="project"
+  for s in read:org write:org admin:org; do [[ "$scopes" == *" $s "* ]] && break; s=""; done
+  [ -n "$s" ] || miss="${miss:+$miss, }read:org"
+  [ -z "$miss" ] || gh_error "PROJECT_TOKEN tidak valid atau kurang izin $miss. $TOKEN_FIX"
+}
 ROOT="$(kit_root)"; cd "$ROOT"
 
 # column_name <teks> → nama kolom baku, atau kosong bila tidak dikenal.
@@ -168,11 +185,12 @@ cmd_sinkron() {
   else info "Branch $br bukan staging/production: papan tidak diubah."; return 0; fi
   board_conf || { info "Papan belum dibuat (PROJECT.yaml board): dilewati."; return 0; }
   [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || [ -z "${GITHUB_ACTIONS:-}" ] || \
-    { echo "::warning::Secret PROJECT_TOKEN belum diisi: kartu tidak dipindah (lihat docs/kit/KIT-GUIDE.md)."; return 0; }
+    { echo "::warning title=PROJECT_TOKEN::Secret PROJECT_TOKEN belum diisi: kartu tidak dipindah. Buat token classic (repo, project, read:org): docs/kit/KIT-GUIDE.md bagian Papan fitur."; return 0; }
   if [ -n "$before" ] && git cat-file -e "$before^{commit}" 2>/dev/null && [ "${before//0/}" != "" ]; then range="$before..$after"
   else range="$after"; fi
-  meta || die "papan tidak terbaca. $AUTH_HINT" 1
-  data="$(items)" || die "papan tidak terbaca. $AUTH_HINT" 1
+  [ -z "${GITHUB_ACTIONS:-}" ] || token_check
+  meta || gh_error "papan tidak terbaca. $AUTH_HINT"
+  data="$(items)" || gh_error "papan tidak terbaca. $AUTH_HINT"
   while IFS= read -r b; do
     [ -n "$b" ] || continue
     while IFS=$'\t' read -r id _ cur _ _; do

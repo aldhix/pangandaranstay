@@ -4,7 +4,7 @@
 #   <folder-kit>/scripts/upgrade-kit.sh      → kit = folder tempat skrip ini berada (pertama kali)
 #   scripts/upgrade-kit.sh [<folder-kit>]    → kit = argumen, atau lokasi kit yang diingat dari upgrade sebelumnya
 # Lokasi kit diingat di .git/config project (git config lean.kitPath), tidak ikut commit.
-# Disalin: CLAUDE.md (hanya bila versi kit), scripts/, .githooks/, .claude/hooks/, .claude/agents/ (subagen kit), .claude/skills/ (skill kit), .kit/templates/, docs/kit/ (panduan kit + DESAIN.md + 3D.md; salinan lama docs/STAGING.md, docs/KIT-GUIDE.md, templates/PROJECT.example.yaml dihapus).
+# Disalin: CLAUDE.md (hanya bila versi kit), scripts/, .githooks/, .claude/hooks/, .claude/agents/ (subagen kit), .claude/skills/ (skill kit), .kit/templates/, docs/kit/ (panduan kit + DESAIN.md + 3D.md + AXUM.md; salinan lama docs/STAGING.md, docs/KIT-GUIDE.md, templates/PROJECT.example.yaml dihapus).
 # .claude/settings.json: hanya aturan izin `.env` yang diganti dengan versi kit; aturan lain tidak disentuh.
 # .github/workflows/papan.yml (papan fitur). docs/KEPUTUSAN.md hanya bila belum ada. docs/ROADMAP.md lama tidak disentuh:
 # dipindah ke papan oleh scripts/board.sh buat (lihat pesan akhir).

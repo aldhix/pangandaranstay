@@ -32,7 +32,7 @@ else
   if [ -n "$base" ]; then
     n="$(git rev-list --count "$base..HEAD")"
     # Sudah dipromosikan: tidak ada commit baru dan staging punya commit merge branch ini.
-    if [ "$n" -eq 0 ] && git log --format=%s "$base" | grep -qxF "merge: $branch ke $main"; then
+    if [ "$n" -eq 0 ] && git log --format=%s "$base" | grep -xF "merge: $branch ke $main" >/dev/null; then
       echo "Branch : $branch (sudah di-merge ke $main)"
       echo "Langkah berikutnya: sudah di staging, mulai fitur berikutnya dari $main (git checkout $main)"
     else
@@ -51,7 +51,7 @@ if ! out="$("$(dirname "${BASH_SOURCE[0]}")/board.sh" daftar 2>&1)"; then
   case "$out" in
     *"belum dibuat"*) echo "Papan  : belum dibuat — owner siapkan izin (docs/kit/KIT-GUIDE.md, Papan fitur), lalu Claude: scripts/board.sh buat"
       [ -f docs/ROADMAP.md ] && echo "         docs/ROADMAP.md lama ikut dipindah ke papan saat itu; sementara baca dari file itu." ;;
-    *) echo "Papan  : tidak terbaca (internet/login gh). Cek: gh auth status; izin papan: gh auth refresh -s project" ;;
+    *) echo "Papan  : tidak terbaca (internet/login gh). Cek: gh auth status; izin papan: gh auth refresh -s project,read:org" ;;
   esac
 elif [ -z "$out" ]; then
   echo "Papan  : kosong — isi kartu dari analisis PRD/ide (skill setup-proyek)"

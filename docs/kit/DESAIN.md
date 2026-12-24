@@ -1,6 +1,6 @@
 # Prinsip desain tetap (Lean Vibe Kit)
 
-Berlaku untuk **semua tampilan**, tanpa perlu owner minta. Prinsip ini menang atas saran skill desain (mis. `frontend-design`).
+Berlaku untuk **semua tampilan**, tanpa perlu owner minta. Prinsip ini menang atas saran skill desain (mis. `frontend-design`); `## Selera owner` di `docs/KEPUTUSAN.md` menang atas prinsip ini.
 
 Siapa membaca file ini:
 - Subagen `frontend` (saat membuat tampilan) dan `reviewer` (saat mengecek UI): selalu.

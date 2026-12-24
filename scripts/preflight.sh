@@ -130,7 +130,7 @@ empty=""
 for p in "${APP_PATHS[@]}"; do
   while IFS= read -r d; do
     git check-ignore -q "$d" || empty="$empty $d"
-  done < <(find "$p" \( -name node_modules -o -name vendor -o -name .git -o -name dist -o -name build \) -prune -o -type d -empty -print 2>/dev/null)
+  done < <(find "$p" \( -name node_modules -o -name vendor -o -name .git -o -name dist -o -name build -o -name target \) -prune -o -type d -empty -print 2>/dev/null)
 done
 if [ -n "$empty" ]; then
   wn "folder kosong tidak ikut ke Git (test/aplikasi bisa gagal di clone baru):$empty. Perbaiki: buat file .gitkeep di folder itu"
@@ -161,6 +161,17 @@ if [ $YQ_OK -eq 1 ]; then
   done
 fi
 
+# Rust (Axum): cargo terpasang, Cargo.lock ikut Git (build server memakai versi crate yang sama).
+for p in "${APP_PATHS[@]}"; do
+  [ -f "$p/Cargo.toml" ] || continue
+  echo "— Rust ($p)"
+  cg="${KIT_CARGO:-cargo}"
+  if command -v "$cg" >/dev/null 2>&1; then ok "$("$cg" --version 2>/dev/null | head -1)"
+  else wn "cargo tidak ditemukan; API Rust tidak bisa dijalankan/diuji. Pasang (owner): docs/kit/KIT-GUIDE.md bagian 5 \"Memakai Axum (Rust)\""; fi
+  if git ls-files --error-unmatch "$p/Cargo.lock" >/dev/null 2>&1; then ok "Cargo.lock ikut Git"
+  else wn "$p/Cargo.lock belum di-commit; jalankan build sekali lalu commit file itu"; fi
+done
+
 # Standar konfigurasi (pola Laravel): env hanya dibaca di satu pintu, semua variabel tercatat di .env.example.
 for p in "${APP_PATHS[@]}"; do
   ex="$p/.env.example"; issues=0
@@ -170,9 +181,16 @@ for p in "${APP_PATHS[@]}"; do
     --exclude='*.test.*' --exclude='*.spec.*' --exclude-dir={node_modules,vendor,dist,build,coverage,public,tests})
   names="$(grep -rhoE 'import\.meta\.env\.VITE_[A-Z0-9_]+|process\.env\.[A-Z][A-Z0-9_]*' "$p" "${jsfiles[@]}" 2>/dev/null \
     | sed 's/.*\.//' | grep -vx NODE_ENV | sort -u)"
-  [ -n "$phpenv$names" ] || [ -f "$ex" ] || continue
+  rsenv=""
+  if [ -f "$p/Cargo.toml" ]; then   # Axum: env hanya di src/config.rs; nama variabel = teks huruf besar di file itu
+    rsenv="$(grep -rlE 'env::vars?(_os)?\(' "$p" --include='*.rs' --exclude='build.rs' --exclude-dir={target,tests} 2>/dev/null \
+      | sed "s|^$p/||" | grep -vx 'src/config.rs' | head -3 | tr '\n' ' ')"
+    names="$(printf '%s\n' "$names" "$(grep -oE '"[A-Z][A-Z0-9_]+"' "$p/src/config.rs" 2>/dev/null | tr -d '"')" | sed '/^$/d' | sort -u)"
+  fi
+  [ -n "$phpenv$rsenv$names" ] || [ -f "$ex" ] || continue
   echo "— Konfigurasi env ($p)"
   if [ -n "$phpenv" ]; then wn "env() dipakai di luar config/: $phpenv— pindahkan ke config/*.php, kode memakai config('...')"; issues=1; fi
+  if [ -n "$rsenv" ]; then wn "env::var dibaca di luar src/config.rs: $rsenv— pindahkan ke src/config.rs"; issues=1; fi
   vite="$(grep -rlE 'import\.meta\.env\.VITE_' "$p" "${jsfiles[@]}" 2>/dev/null | sed "s|^$p/||" \
     | grep -vE '(^|/)config\.(js|ts|jsx|tsx|mjs)$' | head -3 | tr '\n' ' ')"
   if [ -n "$vite" ]; then wn "import.meta.env.VITE_ dibaca di luar src/config.ts (JS lama: config.js): $vite— baca di satu file src/config.ts"; issues=1; fi

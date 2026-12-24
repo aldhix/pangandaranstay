@@ -1,4 +1,4 @@
-# CONTOH — project adopsi dengan tiga aplikasi. Perintah diisi dari kondisi nyata project.
+# CONTOH — project adopsi dengan empat aplikasi. Perintah diisi dari kondisi nyata project.
 # Field wajib per aplikasi: id, path, type, status, commands.test. Sisanya opsional (catatan untuk Claude). Platform dan URL deploy dicatat di docs/DEPLOYMENT.md.
 schema_version: 1
 project:
@@ -8,7 +8,7 @@ project:
   default_branch: production      # rilis
   staging_branch: main            # staging
 toolkit:
-  kit_version: "1.7.0"
+  kit_version: "1.9.0"
 board:                             # papan fitur GitHub Projects, diisi otomatis oleh scripts/board.sh buat
   owner: akun-github
   number: 3
@@ -40,6 +40,21 @@ apps:
       build: npm run build
     ci:
       paths: ["backend/hono-api/**"]
+  - id: axum-api                     # Rust + Axum: docs/kit/AXUM.md, kerangka di .kit/templates/axum
+    path: backend/axum-api
+    type: api
+    stack: { language: rust, framework: axum }
+    status: active
+    depends_on: [postgres]
+    commands:
+      install: cargo fetch
+      test: DATABASE_URL=postgres://postgres@127.0.0.1:5433/test_bersamaan cargo test   # database test, bukan .env
+      dev: cargo run
+      migrate: cargo run --bin migrate
+      lint: cargo fmt --check && cargo clippy --all-targets -- -D warnings
+      build: cargo build --locked    # memastikan Cargo.lock cocok; build rilis dikerjakan Laravel Cloud
+    ci:
+      paths: ["backend/axum-api/**"]
   - id: web
     path: frontend/web
     type: web

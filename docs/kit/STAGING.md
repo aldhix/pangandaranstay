@@ -24,7 +24,7 @@ Rekomendasi: **B** bila memakai platform di Langkah 2; **A** bila punya VPS send
 
 Setelah owner memilih, Claude langsung (masih di F00):
 1. Kode web membaca alamat API dari `VITE_API_URL` di satu file `src/config.js`. Kosong = lokal (proxy dev server).
-2. Pilihan B: API membaca daftar alamat web yang diizinkan (CORS) dari env `CORS_ALLOWED_ORIGINS` di `config/cors.php`.
+2. Pilihan B: API membaca daftar alamat web yang diizinkan (CORS) dari env `CORS_ALLOWED_ORIGINS` di `config/cors.php` (Axum: `src/config.rs`, sudah ada di kerangka).
 3. Membuat `.env.example` di tiap app (nama variabel saja, tanpa secret).
 4. Halaman React tidak 404 saat di-refresh (*SPA fallback*): Cloudflare Pages otomatis (selama tidak ada `404.html`); Nginx: `try_files $uri $uri/ /index.html;`.
 5. Mengisi tabel variabel `docs/DEPLOYMENT.md` dan menulis 1 baris pilihan A/B di `docs/KEPUTUSAN.md` (satu-satunya tempat).
@@ -52,6 +52,25 @@ Kerjakan hanya platform yang dipakai project.
 Hasil yang benar: deployment sukses dan staging punya alamat `….laravel.cloud` sendiri.
 
 Rujukan: [Environments](https://laravel.com/cloud/docs/environments) · [Deployments](https://laravel.com/cloud/docs/deployments)
+
+### Laravel Cloud (Axum API)
+
+Laravel Cloud menjalankan Axum langsung, tanpa Dockerfile. API Axum = satu aplikasi sendiri di Laravel Cloud, walau repo-nya sama dengan web.
+
+1. Pastikan `Cargo.lock` sudah di-commit.
+2. Di dashboard Laravel Cloud, buat aplikasi baru → pilih repo project.
+3. Pilih folder aplikasi API (sesuai `path` di `PROJECT.yaml`, mis. `apps/api`). Tidak muncul di daftar → pilih folder itu lewat pilihan *custom directory*.
+4. Pilih branch `main` untuk environment staging. (Environment production: branch `production`.)
+5. Cek perintah yang terisi otomatis: build `cargo build --release`, start `api` (= `default-run` di `Cargo.toml`).
+6. Isi **Deploy commands**: `migrate`.
+7. Tambahkan database: **Add database** → *Laravel Serverless Postgres*, versi **17** (sama dengan database test kit; bawaan dashboard lebih baru). `DATABASE_URL` terisi otomatis. Staging dan production: database **berbeda**.
+8. Isi variabel `CORS_ALLOWED_ORIGINS` (alamat web staging) bila topologi B. Jangan mengisi `HOST` dan `PORT`.
+9. Arahkan health check (startup dan readiness) ke `/up`.
+10. Klik **Deploy**. Build pertama beberapa menit (batas Laravel Cloud 15 menit).
+
+Hasil yang benar: `https://<alamat-staging>/up` menampilkan `OK`.
+
+Rujukan: [Rust deploy guide](https://laravel.com/cloud/docs/deploy-guides/rust) · [Monorepos](https://laravel.com/cloud/docs/monorepos) · [Postgres](https://laravel.com/cloud/docs/resources/databases/postgres)
 
 ### Google Cloud Run (Hono API)
 

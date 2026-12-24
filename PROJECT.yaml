@@ -9,14 +9,14 @@ project:
   default_branch: production # push ke sini = production (rilis)
   staging_branch: main # push ke sini = staging (uji online)
 toolkit:
-  kit_version: "1.7.0"
+  kit_version: "1.9.0"
 # Wajib per aplikasi: id, path, type (api|web|monolith|worker|library), status, commands.test
 # commands.dev (api/web/monolith): dipakai scripts/dev.sh untuk UAT lokal
 apps:
   - id: api
     path: apps/api
     type: api
-    stack: { language: php, framework: laravel }
+    stack: {language: php, framework: laravel}
     status: active
     depends_on: [mysql]
     commands:
@@ -29,7 +29,7 @@ apps:
   - id: web
     path: apps/web
     type: web
-    stack: { language: typescript, framework: react-vite, styling: tailwindcss }
+    stack: {language: typescript, framework: react-vite, styling: tailwindcss}
     status: active
     depends_on: [api]
     commands:

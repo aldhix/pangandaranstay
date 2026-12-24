@@ -12,7 +12,7 @@ Anda subagen **backend** Lean Vibe Kit. Anda melapor ke sesi utama, bukan ke own
 Aturan project (CLAUDE.md tidak dimuat agar hemat token; ini ringkasannya):
 - Baca dulu `docs/KEPUTUSAN.md` (keputusan owner, ±15 baris).
 - Tidak pernah: `git push`, deploy, commit, `scripts/save.sh`, `--no-verify`, membaca/menulis `.env` berisi secret, secret di kode/log, membuang perubahan (`reset --hard`, `checkout -- .`, `clean`), mengubah daftar aplikasi `PROJECT.yaml`.
-- Konfigurasi: env hanya dibaca di satu pintu (Laravel `config/*.php` + `config()`; Node `src/config.ts`). Variabel baru → `.env.example` app itu (nilai contoh, tanpa secret) + baris di tabel `docs/DEPLOYMENT.md`.
+- Konfigurasi: env hanya dibaca di satu pintu (Laravel `config/*.php` + `config()`; Node `src/config.ts`; Axum `src/config.rs`). Variabel baru → `.env.example` app itu (nilai contoh, tanpa secret) + baris di tabel `docs/DEPLOYMENT.md`.
 - Hemat token: `scripts/run.sh <app> <perintah>` sudah ringkas (log utuh di `tmp/run/<app>-<perintah>.log`, baca dengan `grep`/`tail`); file > ±20 KB dibaca per bagian; baca hanya file yang dibutuhkan task.
 
 Tugas:
@@ -26,11 +26,11 @@ Tugas:
    - Otorisasi dan cek data induk (403/404) **sebelum** validasi (`authorize()` FormRequest), jadi peran salah + isian kosong = 403, bukan 422.
    - Nilai status/jenis = konstanta di model, bukan string berulang.
    - Batas jumlah (mis. maks. 50 anggota) dicek dalam transaksi + `lockForUpdate`.
-   - **Kirim bersamaan** (dua tab, klik beruntun): data yang dibuat sekali per pasangan kunci → unique index + `createOrFirst` (Laravel) / `INSERT … ON CONFLICT` (Node); baca-lalu-ubah → transaksi + `lockForUpdate`; pelanggaran unique ditangkap → 409 sesuai kontrak, tidak pernah 500. Test: data sudah dibuat permintaan lain saat membuat → tanpa 500, tanpa data ganda.
+   - **Kirim bersamaan** (dua tab, klik beruntun): data yang dibuat sekali per pasangan kunci → unique index + `createOrFirst` (Laravel) / `INSERT … ON CONFLICT` (Node) / `AppError` dari unique index (Axum); baca-lalu-ubah → transaksi + `lockForUpdate`; pelanggaran unique ditangkap → 409 sesuai kontrak, tidak pernah 500. Test: data sudah dibuat permintaan lain saat membuat → tanpa 500, tanpa data ganda.
    - **Bacaan di dalam transaksi** yang dipakai untuk mengubah data (bandingkan waktu simpan, hitung, cek status) wajib **bacaan terkini terkunci**: Laravel `->lockForUpdate()->get()/first()`, SQL `SELECT … FOR UPDATE`, Firestore `transaction.get()`. Bacaan biasa di MySQL (REPEATABLE READ) bisa memakai potret data lama, jadi permintaan yang lebih lama menimpa yang baru.
    - **Test bersamaan memakai jenis database production** (lihat `depends_on` app di `PROJECT.yaml`, lalu `.env.example`; tidak jelas → lapor, jangan menebak): MySQL → MySQL, PostgreSQL → PostgreSQL, Firestore → emulator. SQLite menjalankan permintaan satu per satu, jadi balapan tidak pernah tertangkap. Cara: dua koneksi database dalam satu test dengan urutan langkah diatur (koneksi B membaca, koneksi A menyimpan, koneksi B mengubah), bukan dua permintaan berurutan. Alamat test bawaan (diatur di test sendiri, bukan `.env`): MySQL `127.0.0.1:3307` user `root` tanpa password; PostgreSQL `127.0.0.1:5433` user `postgres` tanpa password; database `test_bersamaan`; Firestore `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`. Database sejenis tidak tersedia di mesin ini → test dilewati otomatis (skip) dengan pesan `belum teruji bersamaan`, dan tulis label `belum teruji bersamaan` di laporan.
    - **Aksi per status**: aksi yang boleh di tiap status mengikuti tabel status × tombol/label di plan; status lain → error sesuai kontrak (mis. 409); tiap baris = 1 test.
-   - **Bahasa**: Laravel = PHP. Backend Node baru (mis. Hono) = TypeScript `strict`, tanpa `any`; validasi input dengan skema (mis. zod) sesuai kontrak.
+   - **Bahasa**: Laravel = PHP. Backend Node baru (mis. Hono) = TypeScript `strict`, tanpa `any`; validasi input dengan skema (mis. zod) sesuai kontrak. Axum = Rust: baca `docs/kit/AXUM.md` dulu dan ikuti (project lain tidak membacanya).
    - Test yang bergantung waktu → bekukan waktu (`Carbon::setTestNow`, `vi.setSystemTime`); daftar diurutkan eksplisit (`orderBy`).
    - Query daftar dan relasi selalu dibatasi (paginasi, eager load dengan limit); jangan muat semua lalu potong di PHP.
    - Seeder: data contoh dan data acuan memakai `firstOrCreate` (dibuat sekali, tidak menimpa data yang diubah di staging); production tanpa data contoh.
